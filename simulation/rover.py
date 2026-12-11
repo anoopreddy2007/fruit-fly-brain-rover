@@ -1,9 +1,19 @@
 ﻿import math
 import random
 
+from learning.dopamine import DopamineModulator
+from learning.kenyon import KenyonCellLayer
+from learning.mbon import MBONReadout
+from navigation.cx import CentralComplex
 from navigation.heading import normalize_angle
 from navigation.home_vector import HomeVector
-from safety.governor import MotionCommand
+from navigation.place_graph import PlaceGraph
+from navigation.steering import PFLSteering
+from perception.flow import OpticFlowEstimator
+from perception.looming import LoomingReflex
+from perception.ommatidia import OmmatidiaEncoder
+from perception.snapshots import SnapshotGraph
+from safety.governor import MotionCommand, apply_safety
 
 
 class Rover:
@@ -43,6 +53,8 @@ class Rover:
         self.clear_steps = 0
         self.detour_clear_steps = 0
         self.required_detour_clear_steps = 8
+        self.detour_hit_distance = float("inf")
+        self.detour_leave_margin = 0.25
 
         self.obstacle_threshold = 0.8
         self.clearance_threshold = 1.2
@@ -59,6 +71,8 @@ class Rover:
         # Exploration heading restoration
         self.exploration_heading = self._belief_heading()
         self.restore_exploration_heading = False
+        self.explore_avoid_count = 0
+        self.max_explore_avoid_before_reorient = 2
 
         # Recovery state
         self.recovering = False
@@ -83,6 +97,29 @@ class Rover:
         # Near-home approach settings
         self.home_approach_radius = 0.6
         self.home_approach_threshold = 0.25
+
+        # Topological breadcrumb graph & PPL1 blockage memory
+        self.place_graph = PlaceGraph()
+        self.escape_mode = False
+        self.escape_steps = 0
+
+        # Directional whisker ray sensors
+        self.ray_range = 2.2
+        self.last_rays = []
+
+        # Integrated Drosophila neural brain stack
+        self.cx = CentralComplex(initial_heading_rad=heading)
+        self.cx_output = self.cx.decode()
+        self.pfl = PFLSteering()
+        self.ommatidia = OmmatidiaEncoder()
+        self.optic_flow = OpticFlowEstimator()
+        self.looming_reflex = LoomingReflex()
+        self.snapshot_graph = SnapshotGraph()
+        self.kc_layer = KenyonCellLayer()
+        self.mbon = MBONReadout()
+        self.dopamine = DopamineModulator()
+        self.t_ms = 0
+        self.brain_telemetry = {}
 
     def _belief_heading(self) -> float:
         return self.heading if self.use_ground_truth else self.est_heading
@@ -113,6 +150,34 @@ class Rover:
         if obstacle is None:
             return world.max_sensor_range
         return obstacle["distance"]
+
+    def _analyze_rays(self, rays):
+        """Compute forward clearance and intensity-weighted Braitenberg turn bias."""
+        front_dists = [r["distance"] for r in rays if abs(r["angle_deg"]) <= 15.0]
+        front_dist = min(front_dists) if front_dists else self.ray_range
+
+        angle_weights = {15.0: 1.3, 40.0: 1.0, 75.0: 0.65}
+        net_turn = 0.0
+        left_clear = 0.0
+        right_clear = 0.0
+
+        for r in rays:
+            deg = r["angle_deg"]
+            dist = r["distance"]
+            if deg > 0:
+                left_clear += dist
+            elif deg < 0:
+                right_clear += dist
+
+            if deg == 0.0:
+                continue
+            intensity = max(0.0, (self.ray_range - dist) / self.ray_range)
+            weight = angle_weights.get(abs(deg), 0.8)
+            # Obstacle on right (deg < 0) pushes left (+); on left (deg > 0) pushes right (-).
+            net_turn += (-1.0 if deg > 0 else 1.0) * intensity * weight
+
+        net_turn = max(-self.turn_rate, min(self.turn_rate, net_turn * 1.1))
+        return front_dist, net_turn, left_clear, right_clear
 
     def _choose_turn_direction(self, world):
         if self.locked_turn_steps > 0:
@@ -179,6 +244,8 @@ class Rover:
             self.est_heading + measured_turn_rate * dt
         )
         self.home_vector.update(self.est_heading, measured_speed, dt)
+        self.cx_output = self.cx.update(measured_turn_rate, measured_speed, dt)
+        self.t_ms += int(round(dt * 1000.0))
 
     def _update_progress(self):
         current_position = self._belief_position()
@@ -193,6 +260,7 @@ class Rover:
             self.no_progress_steps = 0
 
         self.last_position = current_position
+        self.place_graph.update(current_position[0], current_position[1])
 
         if self.locked_turn_steps > 0:
             self.locked_turn_steps -= 1
@@ -205,10 +273,15 @@ class Rover:
             else:
                 self.homing_stagnation_steps += 1
 
-    def _execute(self, command, dt, obstacle):
-        self._integrate(command, dt)
+    def _execute(self, command, dt, obstacle, front_dist=None):
+        safe_cmd = (
+            apply_safety(command, front_dist, threshold=0.35)
+            if front_dist is not None
+            else command
+        )
+        self._integrate(safe_cmd, dt)
         self._update_progress()
-        return obstacle, command
+        return obstacle, safe_cmd
 
     def _start_recovery(self, world):
         self.avoiding_obstacle = False
@@ -243,14 +316,59 @@ class Rover:
         if self.mode == "RETURN_HOME" and distance_home <= self.home_radius:
             self._finish_recovery()
             self.homing_detour = False
+            self.escape_mode = False
             return None, MotionCommand(0.0, 0.0)
 
         obstacle = world.front_obstacle(self.x, self.y, self.heading)
-        obstacle_distance = (
-            obstacle["distance"]
-            if obstacle is not None
-            else world.max_sensor_range
+        rays = world.ray_sensors(self.x, self.y, self.heading, max_range=self.ray_range)
+        self.last_rays = rays
+        front_dist, ray_turn, left_clear, right_clear = self._analyze_rays(rays)
+        obstacle_distance = front_dist
+
+        # Run full neural perception + learning pipeline on compound-eye view
+        eye_frame = world.render_eye_frame(self.x, self.y, self.heading)
+        omm_frame = self.ommatidia.encode(eye_frame, t_ms=self.t_ms)
+        flow_est = self.optic_flow.update(omm_frame, dt)
+        looming_adv = self.looming_reflex.step(flow_est, omm_frame)
+        snap_match = self.snapshot_graph.step(
+            omm_frame, belief_heading, self.cx_output.displacement_xy
         )
+        mb_bias, kc_state = self.mbon.evaluate(omm_frame, self.kc_layer)
+        mb_log = self.dopamine.step(
+            kc_state,
+            self.mbon,
+            mb_bias,
+            arrived_home=(self.mode == "RETURN_HOME" and distance_home <= self.home_radius),
+            bumper=(front_dist < 0.45),
+            stalled=(self.no_progress_steps >= 10),
+            t_ms=self.t_ms,
+        )
+        desired_pfl_heading = (
+            self._home_heading() if self.mode == "RETURN_HOME" else belief_heading
+        )
+        pfl_cmd = self.pfl.compute(
+            desired_pfl_heading,
+            self.cx_output.decoded_heading_rad,
+            distance_to_target_m=(distance_home if self.mode == "RETURN_HOME" else None),
+        )
+        self.brain_telemetry = {
+            "epg_bump": [round(float(v), 3) for v in self.cx_output.epg_bump],
+            "cpu4_memory": [round(float(v), 3) for v in self.cx_output.cpu4_memory],
+            "cx_heading_deg": round(math.degrees(self.cx_output.decoded_heading_rad), 1),
+            "cx_home_dist": round(self.cx_output.home_distance_m, 3),
+            "pfl_left": round(pfl_cmd.left, 3),
+            "pfl_right": round(pfl_cmd.right, 3),
+            "kc_active": mb_log.kc_active_count,
+            "mbon_valence": round(mb_log.net_valence, 3),
+            "mbon_turn_bias": round(mb_log.turn_bias, 3),
+            "pam": round(mb_log.pam, 2),
+            "ppl1": round(mb_log.ppl1, 2),
+            "flow_yaw": round(flow_est.yaw_rate_rad_s, 3),
+            "looming_triggered": looming_adv.triggered,
+            "looming_conf": round(looming_adv.confidence, 3),
+            "snapshot_nodes": self.snapshot_graph.node_count,
+            "snapshot_sim": round(snap_match.similarity, 3),
+        }
 
         # --------------------------------------------------
         # Break out of homing limit cycles (Task 1.7 fix).
@@ -261,11 +379,19 @@ class Rover:
             and not self.recovering
             and self.homing_stagnation_steps >= self.max_homing_stagnation_steps
         ):
+            bx, by = self._belief_position()
+            self.place_graph.mark_blocked(
+                bx + 0.65 * math.cos(belief_heading),
+                by + 0.65 * math.sin(belief_heading),
+            )
             self.homing_stagnation_steps = 0
             self.turn_direction = -self.turn_direction
             self.locked_turn_steps = 60
             self.homing_detour = True
             self.detour_clear_steps = 0
+            self.detour_hit_distance = distance_home
+            self.escape_mode = True
+            self.escape_steps = 0
             self.avoiding_obstacle = True
             self.avoidance_steps = 0
             self.clear_steps = 0
@@ -335,11 +461,23 @@ class Rover:
             self.avoidance_steps = 0
             self.clear_steps = 0
 
-            if self.mode == "EXPLORE" and not self.restore_exploration_heading:
-                self.exploration_heading = belief_heading
-                self.restore_exploration_heading = True
+            if self.mode == "EXPLORE":
+                # Keep the new clear heading after veering around an obstacle instead of snapping back into it.
+                self.restore_exploration_heading = False
 
             if self.mode == "RETURN_HOME":
+                home_err = abs(normalize_angle(self._home_heading() - belief_heading))
+                if home_err < math.radians(70):
+                    bx, by = self._belief_position()
+                    self.place_graph.mark_blocked(
+                        bx + 0.65 * math.cos(belief_heading),
+                        by + 0.65 * math.sin(belief_heading),
+                    )
+                    if self.place_graph.shortest_path_to_home(bx, by) is None:
+                        self.escape_mode = True
+                        self.escape_steps = 0
+                if not self.homing_detour:
+                    self.detour_hit_distance = distance_home
                 self.homing_detour = True
                 self.detour_clear_steps = 0
 
@@ -369,12 +507,38 @@ class Rover:
 
             self.clear_steps = 0
 
-            if self.avoidance_steps <= self.avoidance_turn_steps:
+            if self.locked_turn_steps <= 0:
+                if abs(ray_turn) > 0.08:
+                    self.turn_direction = math.copysign(1.0, ray_turn)
+                elif left_clear != right_clear:
+                    self.turn_direction = 1.0 if left_clear > right_clear else -1.0
+
+            closeness = max(
+                0.0,
+                min(
+                    1.0,
+                    (self.clearance_threshold - obstacle_distance)
+                    / max(self.clearance_threshold, 1e-6),
+                ),
+            )
+            turn_mag = max(0.5, min(self.turn_rate, abs(ray_turn) + 0.6 * closeness))
+
+            center_ray = next((r["distance"] for r in rays if r["angle_deg"] == 0.0), front_dist)
+            if obstacle_distance < 0.45 or (
+                center_ray < self.avoidance_forward_threshold
+                and abs(ray_turn) < 0.25
+            ):
                 command = MotionCommand(0.0, self.turn_direction * self.turn_rate)
-            elif obstacle_distance >= self.avoidance_forward_threshold:
-                command = MotionCommand(self.avoidance_forward_speed, 0.0)
+            elif obstacle_distance < self.avoidance_forward_threshold:
+                command = MotionCommand(
+                    self.avoidance_forward_speed,
+                    self.turn_direction * turn_mag,
+                )
             else:
-                command = MotionCommand(0.0, self.turn_direction * self.turn_rate)
+                command = MotionCommand(
+                    0.5,
+                    ray_turn if abs(ray_turn) > 0.05 else 0.0,
+                )
 
             return self._execute(command, dt, obstacle)
 
@@ -382,7 +546,12 @@ class Rover:
         # Persistent homing detour with clearance hysteresis.
         # --------------------------------------------------
         if self.homing_detour and self.mode == "RETURN_HOME":
-            if self._home_route_clear(world):
+            leave_margin = min(self.detour_leave_margin, 0.3 * self.detour_hit_distance)
+            made_progress = (
+                distance_home < self.detour_hit_distance - leave_margin
+                or obstacle_distance >= self.ray_range - 0.1
+            )
+            if self._home_route_clear(world) and made_progress:
                 self.detour_clear_steps += 1
             else:
                 self.detour_clear_steps = 0
@@ -404,31 +573,59 @@ class Rover:
                 return self._execute(command, dt, obstacle)
 
         # --------------------------------------------------
+        # Committed corridor escape when direct Home route is penalized.
+        # --------------------------------------------------
+        if self.escape_mode and self.mode == "RETURN_HOME":
+            self.escape_steps += 1
+            bx, by = self._belief_position()
+            home_penalized = self.place_graph.is_direction_penalized(
+                bx, by, self._home_heading()
+            )
+            near_penalty = any(
+                math.hypot(bx - px, by - py) < 1.3
+                for px, py in self.place_graph.penalties
+            )
+            heading_toward_home = (
+                abs(normalize_angle(self._home_heading() - belief_heading))
+                < math.radians(75)
+            )
+            all_rays_clear = all(r["distance"] >= self.ray_range - 0.1 for r in rays)
+            if (
+                not near_penalty
+                and not home_penalized
+                and self.escape_steps >= 15
+                and (self._home_route_clear(world) or heading_toward_home or all_rays_clear)
+            ):
+                self.escape_mode = False
+                self.homing_detour = False
+            else:
+                return self._execute(MotionCommand(0.75, ray_turn), dt, obstacle)
+
+        # --------------------------------------------------
         # Normal navigation.
         # --------------------------------------------------
         if self.mode == "RETURN_HOME":
+            bx, by = self._belief_position()
             target_heading = self._home_heading()
+            if self.place_graph.penalties:
+                graph_path = self.place_graph.shortest_path_to_home(bx, by)
+                if graph_path:
+                    wx, wy = graph_path[0]
+                    if math.hypot(wx - bx, wy - by) > 0.25:
+                        target_heading = math.atan2(wy - by, wx - bx)
+                elif self.place_graph.is_direction_penalized(bx, by, target_heading):
+                    self.escape_mode = True
+                    self.escape_steps = 0
+                    return self._execute(MotionCommand(0.65, 0.0), dt, obstacle)
             heading_error = normalize_angle(target_heading - belief_heading)
 
             if abs(heading_error) > self.heading_tolerance:
-                command = MotionCommand(
-                    0.0, math.copysign(self.turn_rate, heading_error)
-                )
+                desired_turn = math.copysign(self.turn_rate, heading_error)
+                command = MotionCommand(0.0, desired_turn)
             else:
-                command = MotionCommand(0.7, 0.0)
+                command = MotionCommand(0.7, ray_turn)
         else:
-            if self.restore_exploration_heading:
-                heading_error = normalize_angle(
-                    self.exploration_heading - belief_heading
-                )
-                if abs(heading_error) > self.heading_tolerance:
-                    command = MotionCommand(
-                        0.0, math.copysign(self.turn_rate, heading_error)
-                    )
-                else:
-                    self.restore_exploration_heading = False
-                    command = MotionCommand(1.0, 0.0)
-            else:
-                command = MotionCommand(1.0, 0.0)
+            explore_turn = ray_turn + (0.15 * mb_bias.turn_bias if mb_bias.confidence > 0.01 else 0.0)
+            command = MotionCommand(1.0, max(-self.turn_rate, min(self.turn_rate, explore_turn)))
 
-        return self._execute(command, dt, obstacle)
+        return self._execute(command, dt, obstacle, front_dist=front_dist)
