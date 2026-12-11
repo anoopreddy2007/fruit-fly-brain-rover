@@ -1,0 +1,895 @@
+"""Interactive web-based visual simulator for the Fruit-Fly Brain Rover."""
+
+import json
+import math
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from simulation.rover import Rover
+from simulation.world import World
+
+PRESETS = {
+    "default": {
+        "name": "Rich Obstacle Field (Default)",
+        "obstacles": [
+            [2.0, 0.0, 0.4],
+            [3.5, 1.5, 0.5],
+            [1.0, 2.5, 0.4],
+            [2.8, -1.2, 0.45],
+            [4.8, -0.4, 0.55],
+            [5.6, 2.2, 0.5],
+            [6.5, 0.6, 0.45],
+            [4.0, 3.6, 0.5],
+            [1.8, 4.2, 0.45],
+            [-0.5, 3.4, 0.5],
+            [-1.8, 1.6, 0.45],
+            [-2.4, -0.8, 0.5],
+            [-1.2, -2.5, 0.45],
+            [1.2, -2.8, 0.5],
+            [4.2, -2.6, 0.55],
+            [7.2, -1.8, 0.5],
+            [8.0, 1.8, 0.6],
+            [6.2, 4.4, 0.5],
+            [-3.5, 2.8, 0.55],
+            [-3.8, -2.6, 0.5],
+        ],
+        "auto_return_step": 0,
+    },
+    "corridor": {
+        "name": "Obstacle Corridor",
+        "obstacles": [
+            [1.6, 0.5, 0.45],
+            [1.6, -0.5, 0.45],
+            [3.2, 0.0, 0.55],
+            [4.5, 1.0, 0.5],
+            [4.5, -1.0, 0.5],
+        ],
+        "auto_return_step": 0,
+    },
+    "dense": {
+        "name": "Dense Maze",
+        "obstacles": [
+            [1.5, 0.2, 0.35],
+            [2.4, -0.8, 0.45],
+            [2.8, 1.1, 0.4],
+            [3.8, -0.1, 0.5],
+            [1.2, 1.8, 0.4],
+            [4.6, 1.4, 0.45],
+            [5.5, -1.2, 0.5],
+            [6.0, 0.3, 0.45],
+            [0.2, -1.8, 0.45],
+            [-1.4, 0.9, 0.45],
+        ],
+        "auto_return_step": 0,
+    },
+    "tunnels": {
+        "name": "Tunnel A <-> Tunnel B (U-Bend)",
+        "obstacles": (
+            [[x, 1.4, 0.4] for x in [1.4, 2.3, 3.2, 4.1, 5.0]]
+            + [[x, -1.4, 0.4] for x in [1.4, 2.3, 3.2, 4.1, 5.0]]
+            + [[x, -4.2, 0.4] for x in [1.4, 2.3, 3.2, 4.1, 5.0, 5.9, 6.8]]
+            + [[7.2, y, 0.4] for y in [1.8, 1.0, 0.0, -1.0, -2.0, -3.0, -4.0]]
+        ),
+        "auto_return_step": 0,
+    },
+    "open": {
+        "name": "Open Arena",
+        "obstacles": [],
+        "auto_return_step": 0,
+    },
+}
+
+
+class SimulationSession:
+    """Thread-safe container holding the active World and Rover state."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.reset(
+            obstacles=PRESETS["default"]["obstacles"],
+            auto_return_step=PRESETS["default"]["auto_return_step"],
+        )
+
+    def reset(
+        self,
+        obstacles=None,
+        use_ground_truth: bool = False,
+        gyro_bias: float = 0.0,
+        gyro_noise_std: float = 0.0,
+        speed_noise_std: float = 0.0,
+                seed: int = 42,
+        auto_return_step: int = 0,
+    ):
+        with self.lock:
+            obs = [tuple(o) for o in (obstacles if obstacles is not None else [])]
+            self.world = World(obstacles=obs)
+            self.rover = Rover(
+                use_ground_truth=bool(use_ground_truth),
+                gyro_bias=float(gyro_bias),
+                gyro_noise_std=float(gyro_noise_std),
+                speed_noise_std=float(speed_noise_std),
+                seed=int(seed),
+            )
+            self.step_count = 0
+            self.auto_return_step = int(auto_return_step)
+            self.last_obstacle = None
+            self.last_speed = 0.0
+            self.last_turn_rate = 0.0
+            self.explore_trail = [[self.rover.x, self.rover.y]]
+            self.return_trail = []
+            self.return_start = None
+            self.config = {
+                "use_ground_truth": bool(use_ground_truth),
+                "gyro_bias": float(gyro_bias),
+                "gyro_noise_std": float(gyro_noise_std),
+                "speed_noise_std": float(speed_noise_std),
+                "seed": int(seed),
+                "auto_return_step": int(auto_return_step),
+            }
+
+    def step(self, count: int = 1, dt: float = 0.1):
+        with self.lock:
+            for _ in range(max(1, min(count, 200))):
+                if (
+                    self.auto_return_step > 0
+                    and self.step_count == self.auto_return_step
+                    and self.rover.mode == "EXPLORE"
+                ):
+                    self.rover.return_home()
+                    self.return_start = [self.rover.x, self.rover.y]
+                    self.return_trail.append([self.rover.x, self.rover.y])
+
+                obstacle, command = self.rover.step(self.world, dt=dt)
+                self.step_count += 1
+                self.last_obstacle = obstacle
+                self.last_speed = command.speed
+                self.last_turn_rate = command.turn_rate
+
+                pt = [self.rover.x, self.rover.y]
+                if self.rover.mode == "RETURN_HOME":
+                    if not self.return_trail:
+                        self.return_start = pt
+                    self.return_trail.append(pt)
+                else:
+                    self.explore_trail.append(pt)
+
+    def trigger_return_home(self):
+        with self.lock:
+            if self.rover.mode != "RETURN_HOME":
+                self.rover.return_home()
+                pt = [self.rover.x, self.rover.y]
+                self.return_start = pt
+                self.return_trail.append(pt)
+
+    def add_obstacle(self, x: float, y: float, radius: float = 0.4):
+        with self.lock:
+            self.world.obstacles.append((float(x), float(y), float(radius)))
+
+    def add_obstacle_behind(self, distance: float = 1.2, radius: float = 0.55):
+        with self.lock:
+            bx = self.rover.x - distance * math.cos(self.rover.heading)
+            by = self.rover.y - distance * math.sin(self.rover.heading)
+            self.world.obstacles.append((bx, by, float(radius)))
+
+    def remove_obstacle(self, index: int):
+        with self.lock:
+            if 0 <= index < len(self.world.obstacles):
+                self.world.obstacles.pop(index)
+
+    def state(self) -> dict:
+        with self.lock:
+            obs_dist = (
+                self.last_obstacle["distance"]
+                if self.last_obstacle is not None
+                else self.world.max_sensor_range
+            )
+            true_dist_home = math.hypot(self.rover.x, self.rover.y)
+            est_dist_home = self.rover.home_vector.distance_from_home()
+            return {
+                "step": self.step_count,
+                "mode": self.rover.mode,
+                "avoiding": self.rover.avoiding_obstacle,
+                "recovering": self.rover.recovering,
+                "homing_detour": self.rover.homing_detour,
+                "escape_mode": self.rover.escape_mode,
+                "graph_nodes": self.rover.place_graph.nodes,
+                "graph_edges": [
+                    [a, b]
+                    for a, nbrs in self.rover.place_graph.edges.items()
+                    for b, _ in nbrs
+                    if a < b
+                ],
+                "penalties": self.rover.place_graph.penalties,
+                "rays": self.rover.last_rays,
+                "ray_range": self.rover.ray_range,
+                "brain": self.rover.brain_telemetry,
+                "true_pose": {
+                    "x": self.rover.x,
+                    "y": self.rover.y,
+                    "heading": self.rover.heading,
+                },
+                "est_pose": {
+                    "x": self.rover.home_vector.x,
+                    "y": self.rover.home_vector.y,
+                    "heading": self.rover.est_heading,
+                },
+                "true_dist_home": true_dist_home,
+                "est_dist_home": est_dist_home,
+                "obstacle_dist": obs_dist,
+                "max_sensor_range": self.world.max_sensor_range,
+                "speed": self.last_speed,
+                "turn_rate": self.last_turn_rate,
+                "obstacles": [list(o) for o in self.world.obstacles],
+                "explore_trail": self.explore_trail,
+                "return_trail": self.return_trail,
+                "return_start": self.return_start,
+                "config": self.config,
+                "presets": {k: v["name"] for k, v in PRESETS.items()},
+            }
+
+
+SESSION = SimulationSession()
+
+HTML_PAGE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fruit-Fly Brain Rover — Interactive Simulator</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --border: #24304f;
+      --text: #e6ecf8;
+      --muted: #93a4c8;
+      --accent: #38bdf8;
+      --explore: #38bdf8;
+      --return: #f59e0b;
+      --danger: #f43f5e;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .canvas-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      background: #1e2946;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.warn { background: #b45309; border-color: #f59e0b; }
+    canvas {
+      flex: 1;
+      width: 100%;
+      background: #070b16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: crosshair;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: #0e1426;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 10px;
+      font-size: 13px;
+    }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+    .ring-bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; height: 26px; align-items: end; margin: 4px 0 8px 0; }
+    .ring-bar { background: #38bdf8; border-radius: 2px; min-height: 2px; }
+    .ring-bar.cpu4 { background: #f59e0b; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge.explore { background: rgba(56,189,248,0.18); color: #38bdf8; }
+    .badge.return { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .badge.avoid { background: rgba(244,63,94,0.2); color: #fb7185; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .field label { color: var(--muted); display: flex; justify-content: space-between; }
+    input[type="range"], input[type="number"], select {
+      width: 100%;
+      background: #17203a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .row-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  </style>
+</head>
+<body>
+  <div class="canvas-wrap">
+    <div class="topbar">
+      <div class="title">Fruit-Fly Brain Rover — Live 2D Simulator</div>
+      <div class="controls">
+        <button id="btnPlay" class="primary">Execute (Play)</button>
+        <button id="btnStep">Step +1</button>
+        <button id="btnStep10">Step +10</button>
+        <button id="btnReturn" class="warn">Return Home</button>
+        <button id="btnBlockBehind">Block Behind Rover</button>
+        <button id="btnReset">Reset</button>
+      </div>
+    </div>
+    <canvas id="arena"></canvas>
+    <div class="hint">
+      <span>Left-click arena to add an obstacle · Right-click an obstacle to remove it</span>
+      <span class="legend">
+        <span><i class="dot" style="background:#38bdf8"></i>Explore</span>
+        <span><i class="dot" style="background:#f59e0b"></i>Return Home</span>
+        <span><i class="dot" style="background:#34d399"></i>Home (0,0)</span>
+        <span><i class="dot" style="background:#a78bfa"></i>Brain Belief</span>
+        <span><i class="dot" style="background:#f43f5e"></i>Obstacle</span>
+      </span>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>Live Telemetry</h3>
+      <div class="kv">
+        <span class="k">Step</span><span class="v" id="tStep">0</span>
+        <span class="k">Mode</span><span class="v" id="tMode">EXPLORE</span>
+        <span class="k">Sub-state</span><span class="v" id="tSub">CRUISE</span>
+        <span class="k">True Pose</span><span class="v" id="tTruePose">(0.00, 0.00)</span>
+        <span class="k">Brain Belief</span><span class="v" id="tEstPose">(0.00, 0.00)</span>
+        <span class="k">Dist Home (True)</span><span class="v" id="tTrueDist">0.00 m</span>
+        <span class="k">Dist Home (Est)</span><span class="v" id="tEstDist">0.00 m</span>
+        <span class="k">Front Obstacle</span><span class="v" id="tObs">5.00 m</span>
+        <span class="k">Memory / Blocked</span><span class="v" id="tMem">1 / 0</span>
+        <span class="k">Speed / Turn</span><span class="v" id="tCmd">0.00 / 0.00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Fruit-Fly Brain Activity</h3>
+      <div style="font-size:11px;color:var(--muted);">EPG Compass Ring (8 cols)</div>
+      <div class="ring-bars" id="epgBars"></div>
+      <div style="font-size:11px;color:var(--muted);">CPU4 Home Memory (8 cols)</div>
+      <div class="ring-bars" id="cpu4Bars"></div>
+      <div class="kv">
+        <span class="k">PFL3 Wheels (L / R)</span><span class="v" id="bPfl">0.00 / 0.00</span>
+        <span class="k">Kenyon Cells</span><span class="v" id="bKc">0 / 2000</span>
+        <span class="k">MBON Valence</span><span class="v" id="bMbon">0.000</span>
+        <span class="k">Dopamine (PAM/PPL1)</span><span class="v" id="bDa">0.0 / 0.0</span>
+        <span class="k">Optic Flow / Loom</span><span class="v" id="bFlow">0.00 / OK</span>
+        <span class="k">Visual Snapshots</span><span class="v" id="bSnap">0 (0.00)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Scenario &amp; Playback</h3>
+      <div class="field">
+        <label>Preset Arena</label>
+        <select id="selPreset">
+          <option value="default">Rich Obstacle Field (Default)</option>
+          <option value="tunnels">Tunnel A &lt;-&gt; Tunnel B (U-Bend)</option>
+          <option value="corridor">Obstacle Corridor</option>
+          <option value="dense">Dense Maze</option>
+          <option value="open">Open Arena</option>
+        </select>
+      </div>
+      <div class="row-check">
+        <input id="chkFollow" type="checkbox" checked />
+        <label for="chkFollow">Camera Follow Rover (scroll to zoom)</label>
+      </div>
+      <div class="field">
+        <label><span>Speed (steps/sec)</span><span id="lblFps">20</span></label>
+        <input id="rngFps" type="range" min="1" max="60" value="20" />
+      </div>
+      <div class="field">
+        <label><span>Auto Return-Home Step (0 = manual only)</span></label>
+        <input id="numAutoReturn" type="number" min="0" max="5000" step="10" value="0" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Brain &amp; Sensor Noise</h3>
+      <div class="row-check">
+        <input id="chkGT" type="checkbox" />
+        <label for="chkGT">Use Ground Truth (disable drift)</label>
+      </div>
+      <div class="field">
+        <label><span>Gyro Bias (rad/s)</span><span id="lblBias">0.00</span></label>
+        <input id="rngBias" type="range" min="-0.15" max="0.15" step="0.005" value="0" />
+      </div>
+      <div class="field">
+        <label><span>Gyro Noise Std</span><span id="lblGNoise">0.00</span></label>
+        <input id="rngGNoise" type="range" min="0" max="0.2" step="0.005" value="0" />
+      </div>
+      <div class="field">
+        <label><span>Speed Noise Std</span><span id="lblSNoise">0.00</span></label>
+        <input id="rngSNoise" type="range" min="0" max="0.25" step="0.005" value="0" />
+      </div>
+      <div class="field">
+        <label><span>Random Seed</span></label>
+        <input id="numSeed" type="number" value="42" />
+      </div>
+      <button id="btnApply" style="width:100%">Apply &amp; Restart</button>
+    </div>
+  </aside>
+
+  <script>
+    const canvas = document.getElementById("arena");
+    const ctx = canvas.getContext("2d");
+    let state = null;
+    let playing = false;
+    let timer = null;
+    let view = { scale: 65, cx: 2.0, cy: 1.0 };
+
+    async function api(path, body = null) {
+      const opts = body
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+        : { method: "GET" };
+      const res = await fetch(path, opts);
+      state = await res.json();
+      render();
+    }
+
+    function worldToScreen(wx, wy) {
+      const w = canvas.width;
+      const h = canvas.height;
+      return [
+        w / 2 + (wx - view.cx) * view.scale,
+        h / 2 - (wy - view.cy) * view.scale,
+      ];
+    }
+
+    function screenToWorld(sx, sy) {
+      const w = canvas.width;
+      const h = canvas.height;
+      return [
+        (sx - w / 2) / view.scale + view.cx,
+        -(sy - h / 2) / view.scale + view.cy,
+      ];
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(300, Math.floor(rect.height));
+      if (state) render();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawTrail(pts, color) {
+      if (!pts || pts.length < 2) return;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const [sx, sy] = worldToScreen(p[0], p[1]);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
+
+    function drawRover(x, y, heading, color, dashed = false) {
+      const [sx, sy] = worldToScreen(x, y);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(-heading);
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(-10, -8);
+      ctx.lineTo(-6, 0);
+      ctx.lineTo(-10, 8);
+      ctx.closePath();
+      ctx.fillStyle = dashed ? "rgba(167, 139, 250, 0.28)" : color;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      if (!state) return;
+      if (document.getElementById("chkFollow").checked) {
+        view.cx = state.true_pose.x;
+        view.cy = state.true_pose.y;
+      }
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid (1m spacing)
+      const [xMin, yMax] = screenToWorld(0, 0);
+      const [xMax, yMin] = screenToWorld(w, h);
+      ctx.strokeStyle = "#16203a";
+      ctx.lineWidth = 1;
+      for (let gx = Math.floor(xMin); gx <= Math.ceil(xMax); gx++) {
+        const [sx] = worldToScreen(gx, 0);
+        ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+      }
+      for (let gy = Math.floor(yMin); gy <= Math.ceil(yMax); gy++) {
+        const [, sy] = worldToScreen(0, gy);
+        ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
+      }
+
+      // Origin axes
+      const [ox, oy] = worldToScreen(0, 0);
+      ctx.strokeStyle = "#26355c";
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+
+      // Home marker
+      ctx.beginPath();
+      ctx.arc(ox, oy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(52, 211, 153, 0.25)";
+      ctx.fill();
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Obstacles
+      for (const [obx, oby, r] of state.obstacles) {
+        const [sx, sy] = worldToScreen(obx, oby);
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * view.scale, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(244, 63, 94, 0.28)";
+        ctx.fill();
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Directional Whisker Rays (hand-like projections)
+      const tp = state.true_pose;
+      const [rx, ry] = worldToScreen(tp.x, tp.y);
+      const rayRange = state.ray_range || 2.2;
+      if (state.rays && state.rays.length) {
+        for (const r of state.rays) {
+          const ang = tp.heading + (r.angle_deg * Math.PI) / 180;
+          const hx = tp.x + r.distance * Math.cos(ang);
+          const hy = tp.y + r.distance * Math.sin(ang);
+          const [sx, sy] = worldToScreen(hx, hy);
+          const hit = r.distance < rayRange - 0.05;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = hit
+            ? (r.distance < 0.8 ? "rgba(244, 63, 94, 0.85)" : "rgba(251, 191, 36, 0.75)")
+            : "rgba(56, 189, 248, 0.35)";
+          ctx.lineWidth = hit ? 2 : 1.2;
+          ctx.stroke();
+          if (hit) {
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = r.distance < 0.8 ? "#f43f5e" : "#fbbf24";
+            ctx.fill();
+          }
+        }
+      }
+
+      // Breadcrumb PlaceGraph (nodes & edges)
+      if (state.graph_nodes && state.graph_edges) {
+        ctx.strokeStyle = "rgba(52, 211, 153, 0.25)";
+        ctx.lineWidth = 1.2;
+        for (const [a, b] of state.graph_edges) {
+          const na = state.graph_nodes[a], nb = state.graph_nodes[b];
+          if (!na || !nb) continue;
+          const [ax, ay] = worldToScreen(na[0], na[1]);
+          const [bx, by] = worldToScreen(nb[0], nb[1]);
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(52, 211, 153, 0.45)";
+        for (const [nx, ny] of state.graph_nodes) {
+          const [sx, sy] = worldToScreen(nx, ny);
+          ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // PPL1 Blocked Markers
+      if (state.penalties) {
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2;
+        for (const [px, py] of state.penalties) {
+          const [sx, sy] = worldToScreen(px, py);
+          ctx.beginPath();
+          ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5);
+          ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5);
+          ctx.stroke();
+        }
+      }
+
+      // Trails
+      drawTrail(state.explore_trail, "#38bdf8");
+      drawTrail(state.return_trail, "#f59e0b");
+
+      // Return start marker
+      if (state.return_start) {
+        const [rsx, rsy] = worldToScreen(state.return_start[0], state.return_start[1]);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(rsx - 4, rsy - 4, 8, 8);
+      }
+
+      // Estimated pose (brain belief) & True pose
+      const ep = state.est_pose;
+      drawRover(ep.x, ep.y, ep.heading, "#a78bfa", true);
+      drawRover(tp.x, tp.y, tp.heading, state.mode === "RETURN_HOME" ? "#f59e0b" : "#38bdf8", false);
+
+      // Update telemetry
+      document.getElementById("tStep").textContent = state.step;
+      const modeEl = document.getElementById("tMode");
+      modeEl.innerHTML = state.mode === "RETURN_HOME"
+        ? '<span class="badge return">RETURN_HOME</span>'
+        : '<span class="badge explore">EXPLORE</span>';
+      const sub = state.recovering ? "RECOVERING" : state.escape_mode ? "ESCAPE" : state.avoiding ? "AVOIDING" : state.homing_detour ? "DETOUR" : "CRUISE";
+      document.getElementById("tSub").innerHTML = (state.avoiding || state.recovering)
+        ? `<span class="badge avoid">${sub}</span>` : sub;
+      document.getElementById("tTruePose").textContent = `(${tp.x.toFixed(2)}, ${tp.y.toFixed(2)})`;
+      document.getElementById("tEstPose").textContent = `(${ep.x.toFixed(2)}, ${ep.y.toFixed(2)})`;
+      document.getElementById("tTrueDist").textContent = `${state.true_dist_home.toFixed(2)} m`;
+      document.getElementById("tEstDist").textContent = `${state.est_dist_home.toFixed(2)} m`;
+      document.getElementById("tObs").textContent = `${state.obstacle_dist.toFixed(2)} m`;
+      document.getElementById("tMem").textContent = `${(state.graph_nodes || []).length} / ${(state.penalties || []).length}`;
+      document.getElementById("tCmd").textContent = `${state.speed.toFixed(2)} / ${state.turn_rate.toFixed(2)}`;
+
+      // Neural brain telemetry
+      const b = state.brain || {};
+      const epg = b.epg_bump || [0,0,0,0,0,0,0,0];
+      document.getElementById("epgBars").innerHTML = epg
+        .map((v) => `<div class="ring-bar" style="height:${Math.max(8, Math.round(v * 100))}%"></div>`)
+        .join("");
+      const cpu4 = b.cpu4_memory || [0,0,0,0,0,0,0,0];
+      const maxCpu = Math.max(1, ...cpu4.map((v) => Math.abs(v)));
+      document.getElementById("cpu4Bars").innerHTML = cpu4
+        .map((v) => `<div class="ring-bar cpu4" style="height:${Math.max(8, Math.round((Math.abs(v) / maxCpu) * 100))}%"></div>`)
+        .join("");
+      document.getElementById("bPfl").textContent = `${(b.pfl_left ?? 0).toFixed(2)} / ${(b.pfl_right ?? 0).toFixed(2)}`;
+      document.getElementById("bKc").textContent = `${b.kc_active ?? 0} / 2000`;
+      document.getElementById("bMbon").textContent = `${(b.mbon_valence ?? 0).toFixed(3)} (${(b.mbon_turn_bias ?? 0).toFixed(2)})`;
+      document.getElementById("bDa").textContent = `${(b.pam ?? 0).toFixed(1)} / ${(b.ppl1 ?? 0).toFixed(1)}`;
+      document.getElementById("bFlow").textContent = `${(b.flow_yaw ?? 0).toFixed(2)} / ${b.looming_triggered ? "ALERT" : "OK"}`;
+      document.getElementById("bSnap").textContent = `${b.snapshot_nodes ?? 0} (${(b.snapshot_sim ?? 0).toFixed(2)})`;
+    }
+
+    function startLoop() {
+      if (timer) clearInterval(timer);
+      const fps = Number(document.getElementById("rngFps").value);
+      timer = setInterval(() => {
+        if (playing) api("/api/step", { count: 1 });
+      }, Math.max(16, Math.floor(1000 / fps)));
+    }
+
+    document.getElementById("btnPlay").onclick = () => {
+      playing = !playing;
+      document.getElementById("btnPlay").textContent = playing ? "Pause" : "Execute (Play)";
+      if (playing) startLoop();
+    };
+    document.getElementById("btnStep").onclick = () => api("/api/step", { count: 1 });
+    document.getElementById("btnStep10").onclick = () => api("/api/step", { count: 10 });
+    document.getElementById("btnReturn").onclick = () => api("/api/return_home", {});
+    document.getElementById("btnBlockBehind").onclick = () => api("/api/obstacle/behind", {});
+    document.getElementById("btnReset").onclick = () => applyReset(false);
+    document.getElementById("btnApply").onclick = () => applyReset(false);
+    document.getElementById("selPreset").onchange = () => applyReset(true);
+
+    function applyReset(fromPreset) {
+      playing = false;
+      document.getElementById("btnPlay").textContent = "Execute (Play)";
+      view.cx = 2.0;
+      view.cy = 1.0;
+      api("/api/reset", {
+        preset: fromPreset ? document.getElementById("selPreset").value : null,
+        obstacles: fromPreset ? null : (state ? state.obstacles : null),
+        use_ground_truth: document.getElementById("chkGT").checked,
+        gyro_bias: Number(document.getElementById("rngBias").value),
+        gyro_noise_std: Number(document.getElementById("rngGNoise").value),
+        speed_noise_std: Number(document.getElementById("rngSNoise").value),
+        seed: Number(document.getElementById("numSeed").value),
+        auto_return_step: Number(document.getElementById("numAutoReturn").value),
+      });
+    }
+
+    document.getElementById("rngFps").oninput = (e) => {
+      document.getElementById("lblFps").textContent = e.target.value;
+      if (playing) startLoop();
+    };
+    document.getElementById("rngBias").oninput = (e) => {
+      document.getElementById("lblBias").textContent = Number(e.target.value).toFixed(3);
+    };
+    document.getElementById("rngGNoise").oninput = (e) => {
+      document.getElementById("lblGNoise").textContent = Number(e.target.value).toFixed(3);
+    };
+    document.getElementById("rngSNoise").oninput = (e) => {
+      document.getElementById("lblSNoise").textContent = Number(e.target.value).toFixed(3);
+    };
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      api("/api/obstacle/add", { x: wx, y: wy, radius: 0.4 });
+    });
+
+    canvas.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      if (!state) return;
+      const rect = canvas.getBoundingClientRect();
+      const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      let hit = -1;
+      state.obstacles.forEach((o, i) => {
+        if (Math.hypot(o[0] - wx, o[1] - wy) <= o[2] + 0.15) hit = i;
+      });
+      if (hit >= 0) api("/api/obstacle/remove", { index: hit });
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      view.scale = Math.max(12, Math.min(200, view.scale * factor));
+      if (state) render();
+    }, { passive: false });
+
+    resizeCanvas();
+    api("/api/state");
+  </script>
+</body>
+</html>
+"""
+
+
+class SimulatorHandler(BaseHTTPRequestHandler):
+    """HTTP handler serving the simulator UI and JSON control endpoints."""
+
+    def _send_json(self, payload: dict, status: int = 200):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0:
+            return {}
+        return json.loads(self.rfile.read(length).decode("utf-8"))
+
+    def log_message(self, format, *args):
+        return
+
+    def do_GET(self):
+        if self.path == "/api/state":
+            self._send_json(SESSION.state())
+            return
+        body = HTML_PAGE.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        data = self._read_json()
+        if self.path == "/api/step":
+            SESSION.step(count=int(data.get("count", 1)))
+        elif self.path == "/api/return_home":
+            SESSION.trigger_return_home()
+        elif self.path == "/api/obstacle/add":
+            SESSION.add_obstacle(
+                data.get("x", 0.0), data.get("y", 0.0), data.get("radius", 0.4)
+            )
+        elif self.path == "/api/obstacle/behind":
+            SESSION.add_obstacle_behind()
+        elif self.path == "/api/obstacle/remove":
+            SESSION.remove_obstacle(int(data.get("index", -1)))
+        elif self.path == "/api/reset":
+            preset_key = data.get("preset")
+            if preset_key and preset_key in PRESETS:
+                preset = PRESETS[preset_key]
+                obstacles = preset["obstacles"]
+                auto_ret = preset["auto_return_step"]
+            else:
+                obstacles = data.get("obstacles")
+                auto_ret = data.get("auto_return_step", 0)
+            SESSION.reset(
+                obstacles=obstacles,
+                use_ground_truth=data.get("use_ground_truth", False),
+                gyro_bias=data.get("gyro_bias", 0.0),
+                gyro_noise_std=data.get("gyro_noise_std", 0.0),
+                speed_noise_std=data.get("speed_noise_std", 0.0),
+                seed=data.get("seed", 42),
+                auto_return_step=auto_ret,
+            )
+        else:
+            self._send_json({"error": "unknown endpoint"}, status=404)
+            return
+        self._send_json(SESSION.state())
+
+
+def main(host: str = "127.0.0.1", port: int = 8000):
+    server = ThreadingHTTPServer((host, port), SimulatorHandler)
+    print(f"Fruit-Fly Brain Rover simulator running at http://{host}:{port}")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
