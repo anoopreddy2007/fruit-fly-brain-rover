@@ -25,8 +25,16 @@ The current checkout lacks the P3 link emulator. Phase 1 uses the existing world
 
 ## Phase 3 — Visual reset and familiarity (2.5–2.6, E2)
 
-- [ ] Use estimated heading and stored CX vectors with the existing familiarity and CX reset interfaces. Keep reset opt-in for comparisons. Check novel, ambiguous and blank views before accepting a reset, and test repeat matches against continual resetting.
-- [ ] Rerun the textured and dark/blank E2 controls. Report return success within 0.25 m, median error and mid-route drift. Retain the existing results for comparison.
+- [x] Use estimated heading and stored CX vectors with the existing familiarity and CX reset interfaces. Keep reset opt-in for comparisons. Check novel, ambiguous and blank views before accepting a reset, and test repeat matches against continual resetting.
+- [x] Rerun the textured and dark/blank E2 controls. Report return success within 0.25 m, median error and mid-route drift. Retain the existing results for comparison.
+
+The interactive rover applies a small familiarity turn during normal exploration. Its avoidance and recovery paths keep their existing steering. Simulator tests check the wiring, while the E2 benchmark measures reset behaviour on scripted routes.
+
+```powershell
+python -B -m evaluation.experiments.visual_reset --reset-match-margin 0.03 --out-dir docs/results/e2_phase3
+```
+
+The [Phase 3 E2 results](../../results/e2_phase3/e2_visual_reset.md) use 20 matched seeds in each condition. With textured surroundings, median return error went from 0.378 m to 0.308 m, success within 0.25 m went from 6/20 to 8/20, and median mid-route drift went from 0.193 m to 0.180 m. Success within 0.05 m went from 1/20 to 0/20. The blank condition produced zero resets.
 
 ## Phase 4 — Optomotor steering (2.2)
 

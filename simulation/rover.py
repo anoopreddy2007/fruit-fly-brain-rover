@@ -2,6 +2,12 @@
 import random
 
 from learning.dopamine import DopamineModulator
+from learning.familiarity import (
+    FamiliarityConfig,
+    VisualFamiliarityController,
+    apply_cpu4_reset,
+    apply_cx_visual_reset,
+)
 from learning.kenyon import KenyonCellLayer
 from learning.mbon import MBONReadout
 from navigation.cx import CentralComplex
@@ -29,6 +35,7 @@ class Rover:
         seed: int = 42,
         *,
         looming_reflex_enabled: bool = False,
+        visual_reset_enabled: bool = False,
     ):
         # True pose (simulator internal state — hidden from brain when use_ground_truth=False)
         self.x = x
@@ -119,6 +126,10 @@ class Rover:
         self.looming_reflex_enabled = looming_reflex_enabled
         self._looming_advisory: ReflexAdvisory | None = None
         self.snapshot_graph = SnapshotGraph()
+        self.visual_reset_enabled = visual_reset_enabled
+        self.visual_familiarity = VisualFamiliarityController(
+            FamiliarityConfig(reset_threshold=0.94, route_threshold=0.70, reset_match_margin=0.03)
+        )
         self.kc_layer = KenyonCellLayer()
         self.mbon = MBONReadout()
         self.dopamine = DopamineModulator()
@@ -307,6 +318,12 @@ class Rover:
         self.avoidance_steps = 0
         self.clear_steps = 0
 
+    def _stop_at_home(self):
+        self._finish_recovery()
+        self.homing_detour = False
+        self.escape_mode = False
+        return None, MotionCommand(0.0, 0.0)
+
     def step(self, world, dt=0.1):
         if dt <= 0:
             raise ValueError("dt must be positive")
@@ -317,10 +334,8 @@ class Rover:
 
         # Stop after reaching home
         if self.mode == "RETURN_HOME" and distance_home <= self.home_radius:
-            self._finish_recovery()
-            self.homing_detour = False
-            self.escape_mode = False
-            return None, MotionCommand(0.0, 0.0)
+            self.brain_telemetry["visual_reset_applied"] = False
+            return self._stop_at_home()
 
         obstacle = world.front_obstacle(self.x, self.y, self.heading)
         rays = world.ray_sensors(self.x, self.y, self.heading, max_range=self.ray_range)
@@ -335,6 +350,22 @@ class Rover:
         looming_adv = self.looming_reflex.step(flow_est, omm_frame)
         if self.looming_reflex_enabled:
             self._looming_advisory = looming_adv
+
+        visual_reset_applied = False
+        familiarity_turn = 0.0
+        if self.visual_reset_enabled and not self.use_ground_truth:
+            # Compare against memory before this observation can create a node.
+            familiarity = self.visual_familiarity.evaluate(
+                omm_frame, self.snapshot_graph, belief_heading, self.cx_output.displacement_xy
+            )
+            familiarity_turn = familiarity.route_turn_bias
+            visual_reset_applied = apply_cx_visual_reset(self.cx, familiarity, apply_heading=False)
+            if visual_reset_applied:
+                self.cx_output = self.cx.decode()
+                apply_cpu4_reset(self.home_vector, familiarity)
+                self.last_position = self._belief_position()
+                distance_home = self._estimated_distance_home()
+
         snap_match = self.snapshot_graph.step(
             omm_frame, belief_heading, self.cx_output.displacement_xy
         )
@@ -373,7 +404,10 @@ class Rover:
             "looming_conf": round(looming_adv.confidence, 3),
             "snapshot_nodes": self.snapshot_graph.node_count,
             "snapshot_sim": round(snap_match.similarity, 3),
+            "visual_reset_applied": visual_reset_applied,
         }
+        if self.mode == "RETURN_HOME" and distance_home <= self.home_radius:
+            return self._stop_at_home()
 
         # --------------------------------------------------
         # Break out of homing limit cycles (Task 1.7 fix).
@@ -630,7 +664,9 @@ class Rover:
             else:
                 command = MotionCommand(0.7, ray_turn)
         else:
-            explore_turn = ray_turn + (0.15 * mb_bias.turn_bias if mb_bias.confidence > 0.01 else 0.0)
+            explore_turn = ray_turn + 0.15 * familiarity_turn
+            if mb_bias.confidence > 0.01:
+                explore_turn += 0.15 * mb_bias.turn_bias
             command = MotionCommand(1.0, max(-self.turn_rate, min(self.turn_rate, explore_turn)))
 
         return self._execute(command, dt, obstacle, front_dist=front_dist)
