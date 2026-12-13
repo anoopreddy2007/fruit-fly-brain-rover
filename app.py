@@ -99,6 +99,7 @@ class SimulationSession:
         speed_noise_std: float = 0.0,
                 seed: int = 42,
         auto_return_step: int = 0,
+        looming_reflex_enabled: bool = False,
     ):
         with self.lock:
             obs = [tuple(o) for o in (obstacles if obstacles is not None else [])]
@@ -109,6 +110,7 @@ class SimulationSession:
                 gyro_noise_std=float(gyro_noise_std),
                 speed_noise_std=float(speed_noise_std),
                 seed=int(seed),
+                looming_reflex_enabled=bool(looming_reflex_enabled),
             )
             self.step_count = 0
             self.auto_return_step = int(auto_return_step)
@@ -125,6 +127,7 @@ class SimulationSession:
                 "speed_noise_std": float(speed_noise_std),
                 "seed": int(seed),
                 "auto_return_step": int(auto_return_step),
+                "looming_reflex_enabled": bool(looming_reflex_enabled),
             }
 
     def step(self, count: int = 1, dt: float = 0.1):
@@ -468,6 +471,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <input id="chkGT" type="checkbox" />
         <label for="chkGT">Use Ground Truth (disable drift)</label>
       </div>
+      <div class="row-check">
+        <input id="chkLoomingReflex" type="checkbox" />
+        <label for="chkLoomingReflex">Enable looming reflex on reset</label>
+      </div>
       <div class="field">
         <label><span>Gyro Bias (rad/s)</span><span id="lblBias">0.00</span></label>
         <input id="rngBias" type="range" min="-0.15" max="0.15" step="0.005" value="0" />
@@ -755,6 +762,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         preset: fromPreset ? document.getElementById("selPreset").value : null,
         obstacles: fromPreset ? null : (state ? state.obstacles : null),
         use_ground_truth: document.getElementById("chkGT").checked,
+        looming_reflex_enabled: document.getElementById("chkLoomingReflex").checked,
         gyro_bias: Number(document.getElementById("rngBias").value),
         gyro_noise_std: Number(document.getElementById("rngGNoise").value),
         speed_noise_std: Number(document.getElementById("rngSNoise").value),
@@ -873,6 +881,7 @@ class SimulatorHandler(BaseHTTPRequestHandler):
                 speed_noise_std=data.get("speed_noise_std", 0.0),
                 seed=data.get("seed", 42),
                 auto_return_step=auto_ret,
+                looming_reflex_enabled=data.get("looming_reflex_enabled", False),
             )
         else:
             self._send_json({"error": "unknown endpoint"}, status=404)

@@ -10,7 +10,7 @@ from navigation.home_vector import HomeVector
 from navigation.place_graph import PlaceGraph
 from navigation.steering import PFLSteering
 from perception.flow import OpticFlowEstimator
-from perception.looming import LoomingReflex
+from perception.looming import LoomingReflex, ReflexAdvisory
 from perception.ommatidia import OmmatidiaEncoder
 from perception.snapshots import SnapshotGraph
 from safety.governor import MotionCommand, apply_safety
@@ -27,6 +27,8 @@ class Rover:
         gyro_noise_std: float = 0.0,
         speed_noise_std: float = 0.0,
         seed: int = 42,
+        *,
+        looming_reflex_enabled: bool = False,
     ):
         # True pose (simulator internal state — hidden from brain when use_ground_truth=False)
         self.x = x
@@ -114,6 +116,8 @@ class Rover:
         self.ommatidia = OmmatidiaEncoder()
         self.optic_flow = OpticFlowEstimator()
         self.looming_reflex = LoomingReflex()
+        self.looming_reflex_enabled = looming_reflex_enabled
+        self._looming_advisory: ReflexAdvisory | None = None
         self.snapshot_graph = SnapshotGraph()
         self.kc_layer = KenyonCellLayer()
         self.mbon = MBONReadout()
@@ -274,10 +278,8 @@ class Rover:
                 self.homing_stagnation_steps += 1
 
     def _execute(self, command, dt, obstacle, front_dist=None):
-        safe_cmd = (
-            apply_safety(command, front_dist, threshold=0.35)
-            if front_dist is not None
-            else command
+        safe_cmd = apply_safety(
+            command, front_dist, threshold=0.35, looming_advisory=self._looming_advisory
         )
         self._integrate(safe_cmd, dt)
         self._update_progress()
@@ -309,6 +311,7 @@ class Rover:
         if dt <= 0:
             raise ValueError("dt must be positive")
 
+        self._looming_advisory = None
         belief_heading = self._belief_heading()
         distance_home = self._estimated_distance_home()
 
@@ -330,6 +333,8 @@ class Rover:
         omm_frame = self.ommatidia.encode(eye_frame, t_ms=self.t_ms)
         flow_est = self.optic_flow.update(omm_frame, dt)
         looming_adv = self.looming_reflex.step(flow_est, omm_frame)
+        if self.looming_reflex_enabled:
+            self._looming_advisory = looming_adv
         snap_match = self.snapshot_graph.step(
             omm_frame, belief_heading, self.cx_output.displacement_xy
         )
