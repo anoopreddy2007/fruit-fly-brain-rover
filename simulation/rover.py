@@ -36,6 +36,7 @@ class Rover:
         *,
         looming_reflex_enabled: bool = False,
         visual_reset_enabled: bool = False,
+        optomotor_enabled: bool = False,
     ):
         # True pose (simulator internal state — hidden from brain when use_ground_truth=False)
         self.x = x
@@ -122,6 +123,7 @@ class Rover:
         self.pfl = PFLSteering()
         self.ommatidia = OmmatidiaEncoder()
         self.optic_flow = OpticFlowEstimator()
+        self.optomotor_enabled = optomotor_enabled
         self.looming_reflex = LoomingReflex()
         self.looming_reflex_enabled = looming_reflex_enabled
         self._looming_advisory: ReflexAdvisory | None = None
@@ -346,7 +348,8 @@ class Rover:
         # Run full neural perception + learning pipeline on compound-eye view
         eye_frame = world.render_eye_frame(self.x, self.y, self.heading)
         omm_frame = self.ommatidia.encode(eye_frame, t_ms=self.t_ms)
-        flow_est = self.optic_flow.update(omm_frame, dt)
+        # Frame timestamps account for elapsed time across dropped frames.
+        flow_est = self.optic_flow.update(omm_frame)
         looming_adv = self.looming_reflex.step(flow_est, omm_frame)
         if self.looming_reflex_enabled:
             self._looming_advisory = looming_adv
@@ -667,6 +670,8 @@ class Rover:
             explore_turn = ray_turn + 0.15 * familiarity_turn
             if mb_bias.confidence > 0.01:
                 explore_turn += 0.15 * mb_bias.turn_bias
+            if self.optomotor_enabled and flow_est.valid:
+                explore_turn += 0.35 * self.turn_rate * flow_est.optomotor_yaw_cmd
             command = MotionCommand(1.0, max(-self.turn_rate, min(self.turn_rate, explore_turn)))
 
         return self._execute(command, dt, obstacle, front_dist=front_dist)

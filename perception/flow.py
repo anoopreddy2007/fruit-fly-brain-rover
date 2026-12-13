@@ -208,8 +208,11 @@ class OpticFlowEstimator:
                 iterations=self.config.lk_iterations,
             )
             rad_per_col = self.config.fov_rad / float(cols)
-            # Median across inner/all valid cells resists boundary artifacts during turns.
-            yaw_rate = float(np.median(u)) * rad_per_col
+            # Patches without horizontal contrast cannot observe yaw. Including
+            # their zero flow can mask motion from sparse landmarks.
+            horizontal_gradient = np.gradient(self._prev_grid, axis=1)
+            observable = _box_sum_3x3(horizontal_gradient ** 2) > 1e-6
+            yaw_rate = float(np.median(u[observable])) * rad_per_col if observable.any() else 0.0
         elif self.config.method == "hr":
             # T4/T5-style Hassenstein-Reichardt delay-and-correlate detector.
             lp_prev = self._lp_grid if self._lp_grid is not None else self._prev_grid
