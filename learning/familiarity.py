@@ -37,6 +37,7 @@ class FamiliarityConfig:
     scan_offsets_rad: tuple[float, ...] = (-0.35, -0.175, 0.0, 0.175, 0.35)
     turn_gain: float = 1.5            # proportional gain from offset (rad) to [-1, 1]
     infomax_weight: float = 0.20      # weight of secondary neighborhood support in scan
+    reset_match_margin: float = 0.0   # minimum separation from a different snapshot
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.reset_threshold <= 1.0:
@@ -49,6 +50,8 @@ class FamiliarityConfig:
             raise ValueError("cooldown_steps must be >= 0")
         if not self.scan_offsets_rad:
             raise ValueError("scan_offsets_rad must be non-empty")
+        if not 0.0 <= self.reset_match_margin <= 1.0:
+            raise ValueError("reset_match_margin must be in [0.0, 1.0]")
 
 
 @dataclass(frozen=True)
@@ -90,6 +93,7 @@ class VisualFamiliarityController:
         grid: np.ndarray,
         graph: SnapshotGraph,
         candidate_heading_rad: float,
+        node_peaks: dict[int, float],
     ) -> tuple[float, Optional[SnapshotNode], float]:
         """Compute peak and Infomax-blended familiarity at one candidate heading."""
         sims: list[float] = []
@@ -112,6 +116,7 @@ class VisualFamiliarityController:
             )
             if has_contrast:
                 sims.append(sim)
+                node_peaks[node.node_id] = max(sim, node_peaks.get(node.node_id, 0.0))
                 if sim > best_sim:
                     best_sim = sim
                     best_node = node
@@ -148,6 +153,7 @@ class VisualFamiliarityController:
         best_offset = 0.0
         best_node_at_best_offset: Optional[SnapshotNode] = None
         best_node_sim = 0.0
+        node_peaks: dict[int, float] = {}
 
         # Mental rotation scan across candidate offsets around estimated heading.
         for delta in self.config.scan_offsets_rad:
@@ -156,6 +162,7 @@ class VisualFamiliarityController:
                 grid=ommatidia.grid,
                 graph=graph,
                 candidate_heading_rad=cand_heading,
+                node_peaks=node_peaks,
             )
             if peak_node is not None and scan_score > best_scan_score:
                 best_scan_score = scan_score
@@ -166,9 +173,18 @@ class VisualFamiliarityController:
         if best_node_at_best_offset is None:
             return self._empty_result()
 
+        runner_up = max(
+            (sim for node_id, sim in node_peaks.items() if node_id != best_node_at_best_offset.node_id),
+            default=0.0,
+        )
+        unambiguous = (
+            self.config.reset_match_margin == 0.0
+            or best_node_sim - runner_up >= self.config.reset_match_margin
+        )
+
         # Route-following turn bias steers from the visually corrected heading
         # (est_heading_rad + best_offset) back toward the matched route node's heading.
-        if best_node_sim >= self.config.route_threshold:
+        if best_node_sim >= self.config.route_threshold and unambiguous:
             corrected_heading = normalize_angle(est_heading_rad + best_offset)
             heading_err = normalize_angle(
                 best_node_at_best_offset.heading_rad - corrected_heading
@@ -181,7 +197,7 @@ class VisualFamiliarityController:
 
         should_reset = False
         reset_cpu4: Optional[tuple[float, float]] = None
-        if best_node_sim >= self.config.reset_threshold and not on_cooldown:
+        if best_node_sim >= self.config.reset_threshold and unambiguous and not on_cooldown:
             alpha = self.config.blend_alpha
             target_x, target_y = best_node_at_best_offset.cpu4_vector
             new_x = alpha * target_x + (1.0 - alpha) * float(current_cpu4[0])

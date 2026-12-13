@@ -14,6 +14,7 @@ Run:
     python -m evaluation.experiments.visual_reset
 """
 
+import argparse
 import csv
 from dataclasses import dataclass
 import json
@@ -153,6 +154,7 @@ def run_trial(
     *,
     textured: bool,
     visual_reset_enabled: bool,
+    reset_match_margin: float = 0.0,
 ) -> E2TrialMetrics:
     """Run one seeded E2 trial: prior route memory + noisy excursion + PI return home."""
     pillars = _build_arena_pillars(seed)
@@ -167,6 +169,7 @@ def run_trial(
             route_threshold=0.70,
             blend_alpha=0.85,
             cooldown_steps=6,
+            reset_match_margin=reset_match_margin,
         )
     )
 
@@ -309,7 +312,7 @@ def _median_iqr(values: list[float]) -> tuple[float, float, float, float]:
     return statistics.median(s), q75 - q25, q25, q75
 
 
-def run_e2(out_dir: Path | None = None) -> dict:
+def run_e2(out_dir: Path | None = None, *, reset_match_margin: float = 0.0) -> dict:
     """Run all 4 E2 conditions across 20 seeds and emit CSV, JSON, MD, and PNG."""
     out_dir = out_dir or (Path("docs") / "results")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -324,7 +327,10 @@ def run_e2(out_dir: Path | None = None) -> dict:
     all_rows: list[E2TrialMetrics] = []
     for textured, vr in cells:
         for seed in SEEDS:
-            all_rows.append(run_trial(seed, textured=textured, visual_reset_enabled=vr))
+            all_rows.append(run_trial(
+                seed, textured=textured, visual_reset_enabled=vr,
+                reset_match_margin=reset_match_margin,
+            ))
 
     csv_path = out_dir / "e2_visual_reset.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
@@ -414,4 +420,8 @@ def run_e2(out_dir: Path | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(run_e2(), indent=2))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--reset-match-margin", type=float, default=0.0)
+    args = parser.parse_args()
+    print(json.dumps(run_e2(args.out_dir, reset_match_margin=args.reset_match_margin), indent=2))
