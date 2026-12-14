@@ -55,7 +55,7 @@ class CycleMetrics:
     route_entropy_bits: float
     bump_count: int
     stall_count: int
-    return_error_m: float
+    return_error_m: float | None
     weight_delta_l2_before: float
     weight_delta_l2_after: float
     modified_fraction_after: float
