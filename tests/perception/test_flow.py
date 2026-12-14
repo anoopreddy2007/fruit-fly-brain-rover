@@ -6,6 +6,7 @@ import pytest
 
 from perception.flow import FlowConfig, OpticFlowEstimator
 from perception.ommatidia import OmmatidiaEncoder
+from simulation.world import World
 from tests.perception.test_ommatidia import _gaussian_blur_2d
 
 
@@ -77,6 +78,23 @@ def test_hr_correlator_detects_rotation_sign():
     assert est.valid
     assert est.yaw_rate_rad_s > 0.0
     assert est.optomotor_yaw_cmd < 0.0
+
+
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_lk_recovers_yaw_direction_from_rendered_sparse_landmarks(direction):
+    world = World(obstacles=[(2.0, 0.0, 0.4), (3.0, 1.2, 0.6), (3.0, -1.0, 0.55)])
+    encoder = OmmatidiaEncoder()
+    estimator = OpticFlowEstimator()
+    estimates = []
+
+    for tick in range(10):
+        frame = world.render_eye_frame(0.0, 0.0, direction * 0.04 * tick)
+        flow = estimator.update(encoder.encode(frame, t_ms=tick * 100))
+        if flow.valid:
+            estimates.append(flow.optomotor_yaw_cmd)
+
+    assert len(estimates) == 9
+    assert float(np.median(estimates)) * direction < 0.0
 
 
 def test_flow_throughput_at_least_10_fps():

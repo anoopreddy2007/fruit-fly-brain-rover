@@ -101,6 +101,7 @@ class SimulationSession:
         auto_return_step: int = 0,
         looming_reflex_enabled: bool = False,
         visual_reset_enabled: bool = False,
+        optomotor_enabled: bool = False,
     ):
         with self.lock:
             obs = [tuple(o) for o in (obstacles if obstacles is not None else [])]
@@ -113,6 +114,7 @@ class SimulationSession:
                 seed=int(seed),
                 looming_reflex_enabled=bool(looming_reflex_enabled),
                 visual_reset_enabled=bool(visual_reset_enabled),
+                optomotor_enabled=bool(optomotor_enabled),
             )
             self.step_count = 0
             self.auto_return_step = int(auto_return_step)
@@ -131,6 +133,7 @@ class SimulationSession:
                 "auto_return_step": int(auto_return_step),
                 "looming_reflex_enabled": bool(looming_reflex_enabled),
                 "visual_reset_enabled": bool(visual_reset_enabled),
+                "optomotor_enabled": bool(optomotor_enabled),
             }
 
     def step(self, count: int = 1, dt: float = 0.1):
@@ -482,6 +485,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <input id="chkVisualReset" type="checkbox" />
         <label for="chkVisualReset">Enable visual reset on reset</label>
       </div>
+      <div class="row-check">
+        <input id="chkOptomotor" type="checkbox" />
+        <label for="chkOptomotor">Enable optomotor steering on reset</label>
+      </div>
       <div class="field">
         <label><span>Gyro Bias (rad/s)</span><span id="lblBias">0.00</span></label>
         <input id="rngBias" type="range" min="-0.15" max="0.15" step="0.005" value="0" />
@@ -772,6 +779,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         use_ground_truth: document.getElementById("chkGT").checked,
         looming_reflex_enabled: document.getElementById("chkLoomingReflex").checked,
         visual_reset_enabled: document.getElementById("chkVisualReset").checked,
+        optomotor_enabled: document.getElementById("chkOptomotor").checked,
         gyro_bias: Number(document.getElementById("rngBias").value),
         gyro_noise_std: Number(document.getElementById("rngGNoise").value),
         speed_noise_std: Number(document.getElementById("rngSNoise").value),
@@ -892,6 +900,7 @@ class SimulatorHandler(BaseHTTPRequestHandler):
                 auto_return_step=auto_ret,
                 looming_reflex_enabled=data.get("looming_reflex_enabled", False),
                 visual_reset_enabled=data.get("visual_reset_enabled", False),
+                optomotor_enabled=data.get("optomotor_enabled", False),
             )
         else:
             self._send_json({"error": "unknown endpoint"}, status=404)

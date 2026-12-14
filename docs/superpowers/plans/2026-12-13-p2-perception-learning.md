@@ -38,8 +38,9 @@ The [Phase 3 E2 results](../../results/e2_phase3/e2_visual_reset.md) use 20 matc
 
 ## Phase 4 — Optomotor steering (2.2)
 
-- [ ] Apply the bounded `optomotor_yaw_cmd` during normal exploration with steering limits. Keep avoidance and recovery commands authoritative.
-- [ ] Check turn direction, command limits, and absent or dropped frames. Repeat the synthetic 15% error and 10 FPS checks and validate on rendered frames and available recorded clips.
+- [x] Apply the bounded `optomotor_yaw_cmd` during normal exploration with steering limits. Keep avoidance and recovery commands authoritative. Enable it with the reset-time dashboard control.
+- [x] Check turn direction, command limits, and absent or dropped frames. Repeat the synthetic 15% error and 10 FPS checks and verify the correction direction on rendered sparse landmarks.
+- [ ] Validate on recorded camera clips when available. The repository currently contains no recorded camera fixtures.
 
 ## Phase 5 — Recurring learning (2.7–2.8, E4)
 
