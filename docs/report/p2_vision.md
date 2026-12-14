@@ -47,3 +47,7 @@ All 53 repository tests pass (`python -m pytest -v`), including 22 dedicated per
 - **60° Forward Camera FOV:** Unlike a ~270–360° biological compound eye, a forward `60°` camera has zero FOV overlap once heading differs by `>= 60°`, requiring `SnapshotGraph` to store orientation-specific views around turns and bounding the effective range of rotational alignment.
 - **Pending Joint Experiment E3 (with P3):** Full collision-rate ablation under simulated `0/100/150 ms` link latency and `0/5/15%` packet loss awaits integration with P3's `simulation/camera.py`, `link_emulator.py`, and `safety/governor.py`.
 - **Sim-to-Real Camera Gap:** Synthetic raycasted 2D views lack lens distortion, motion blur during fast turns, and floor specularities; Phase H validation will use recorded ESP32-CAM (`160×120` grayscale) clips.
+
+## Local E3 baseline
+
+Run python -B -m evaluation.experiments.looming_ablation to reproduce the [zero-impairment results](../results/e3_local/e3_local.md). Both arms use the existing rover motion controller and governor. No collisions or looming command overrides occurred across 120 trials. Median clearance was identical between arms for each obstacle scenario. The current scenarios did not exercise the looming override and cannot establish its effect on collision risk. The camera and link impairment comparison remains deferred.

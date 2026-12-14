@@ -64,3 +64,9 @@ Evaluated across **20 fixed seeds** (`100–119`) × **4 consecutive forage-and-
   - `DNp01-Intact`: **0/25 (0.0%)** collisions, **100.0%** escape rate, median trigger clearance **1.214 m (IQR 0.549 m)**.
   - `DNp01-Ablated`: **25/25 (100.0%)** collisions, **0.0%** escape rate, median minimum clearance **0.158 m (IQR 0.016 m)**.
   - Note: E6 tests camera-only reflex protection (simulating rangefinder blind-spots/dropouts); in the full rover, P3's non-neural safety governor provides an independent rangefinder/bumper backstop.
+
+## Integrated E4 follow-up
+
+Run python -B -m evaluation.experiments.integrated_forage_learning to reproduce the [integrated E4 results](../results/e4_integrated/e4_integrated.md). The runner uses the P1 mission controller and the shared simulated rover plant with its range governor. It resets the pose at the nest each trial to keep starting conditions paired and retains only the MBON weights across trials. It distinguishes a timeout from a return, and it records geometry-based bumper contact separately from stall events.
+
+Across 80 trials in each arm, both conditions collected food and returned 28 times. The frozen control held its initial weights in every trial. The median weight change reached 3.900 for the learning arm by trial four. The standalone E4 reported 39/80 versus 24/80 food finds. The integrated run used a different controller, visual renderer, sensor rule and tick budget. It provides no increase in overall completion and does not isolate which difference accounts for the earlier result.
