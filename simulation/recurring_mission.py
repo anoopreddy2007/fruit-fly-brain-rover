@@ -4,12 +4,42 @@ from dataclasses import dataclass
 import math
 import random
 
+import numpy as np
+
 from learning.dopamine import DopamineModulator
 from learning.mbon import MBONConfig, MBONReadout
 from navigation.heading import normalize_angle
 from navigation.mission import MissionConfig, MissionFSM, MissionState
 from safety.governor import MotionCommand
 from simulation.rover import Rover
+
+
+FOOD_RADIUS = 0.30
+FORAGE_CYCLES = 4
+FORAGE_MAX_STEPS = 500
+
+
+def build_forage_layout(seed: int) -> tuple[tuple[float, float], list[tuple[float, float, float]]]:
+    """Generate the paired E4 arena and food position for a seed."""
+    rng = np.random.default_rng(seed)
+    angle = float(rng.uniform(-math.pi, math.pi))
+    dist = float(rng.uniform(1.1, 1.5))
+    food_xy = (dist * math.cos(angle), dist * math.sin(angle))
+
+    obstacles: list[tuple[float, float, float]] = []
+    for _ in range(40):
+        ox = float(rng.uniform(-1.4, 1.4))
+        oy = float(rng.uniform(-1.4, 1.4))
+        rad = float(rng.uniform(0.18, 0.28))
+        if math.hypot(ox, oy) < rad + 0.45:
+            continue
+        if math.hypot(ox - food_xy[0], oy - food_xy[1]) < rad + FOOD_RADIUS + 0.25:
+            continue
+        obstacles.append((ox, oy, rad))
+        if len(obstacles) == 4:
+            break
+
+    return food_xy, obstacles
 
 
 @dataclass(frozen=True)
@@ -46,6 +76,9 @@ class RecurringMission:
         self.dopamine.reset_trace()
         self.left_ticks = self.right_ticks = self.yaw = 0.0
         self.was_bumping = self.was_stalled = False
+        self.eye_view = None
+        self.last_command = MotionCommand(0.0, 0.0)
+        self.last_obstacle = None
 
     def _food_sensor(self):
         rover = self.rover
@@ -71,6 +104,7 @@ class RecurringMission:
 
         frame = self.world.render_eye_frame(rover.x, rover.y, rover.heading)
         view = rover.ommatidia.encode(frame, t_ms=rover.t_ms)
+        self.eye_view = view
         bias, kc = self.mbon.evaluate(view, rover.kc_layer)
         bearing, distance = self._food_sensor()
         out = self.mission.step(
@@ -97,12 +131,24 @@ class RecurringMission:
         geometry = self.mission.estimator.geometry
         left, right = out.command.left * 0.5, out.command.right * 0.5
         command = MotionCommand((left + right) / 2, (right - left) / geometry.wheel_base_m)
+        self.last_obstacle = obstacle
+        self.last_command = MotionCommand(0.0, 0.0)
         if out.state is not MissionState.COMPLETE:
             _, applied = rover._execute(command, dt, obstacle, front)
+            self.last_command = applied
             self.yaw = applied.turn_rate
             half_difference = self.yaw * geometry.wheel_base_m / 2
             self.left_ticks += (applied.speed - half_difference) * dt / geometry.meters_per_tick
             self.right_ticks += (applied.speed + half_difference) * dt / geometry.meters_per_tick
 
+        rover.brain_telemetry = {
+            "epg_bump": self.mission.cx.epg.tolist(),
+            "cpu4_memory": self.mission.cx.cpu4.tolist(),
+            "kc_active": learning.kc_active_count,
+            "mbon_valence": learning.net_valence,
+            "mbon_turn_bias": learning.turn_bias,
+            "pam": learning.pam,
+            "ppl1": learning.ppl1,
+        }
         return MissionTick(out.food_collected_this_step, out.cycle_completed_this_step,
                            bump_event, stall_event, learning.pam)

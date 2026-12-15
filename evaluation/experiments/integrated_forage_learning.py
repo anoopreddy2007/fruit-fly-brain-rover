@@ -8,13 +8,13 @@ import math
 from pathlib import Path
 from statistics import median
 
-from evaluation.experiments.forage_learning import CycleMetrics, SEEDS, _build_layout, _route_entropy
-from simulation.recurring_mission import RecurringMission
+from evaluation.experiments.forage_learning import CycleMetrics, SEEDS, _route_entropy
+from simulation.recurring_mission import FORAGE_CYCLES, FORAGE_MAX_STEPS, RecurringMission, build_forage_layout
 from simulation.world import World
 
 
-def run_seed(seed, *, learning_enabled, cycles=4, max_steps=500):
-    food, obstacles = _build_layout(seed)
+def run_seed(seed, *, learning_enabled, cycles=FORAGE_CYCLES, max_steps=FORAGE_MAX_STEPS):
+    food, obstacles = build_forage_layout(seed)
     mission = RecurringMission(World(obstacles), food, seed, learning_enabled=learning_enabled)
     condition = "learning" if learning_enabled else "frozen"
     for cycle in range(1, cycles + 1):
