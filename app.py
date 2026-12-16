@@ -5,6 +5,13 @@ import math
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from navigation.mission import MissionState
+from simulation.recurring_mission import (
+    FORAGE_CYCLES,
+    FORAGE_MAX_STEPS,
+    RecurringMission,
+    build_forage_layout,
+)
 from simulation.rover import Rover
 from simulation.world import World
 
@@ -97,25 +104,36 @@ class SimulationSession:
         gyro_bias: float = 0.0,
         gyro_noise_std: float = 0.0,
         speed_noise_std: float = 0.0,
-                seed: int = 42,
+        seed: int = 42,
         auto_return_step: int = 0,
         looming_reflex_enabled: bool = False,
         visual_reset_enabled: bool = False,
         optomotor_enabled: bool = False,
+        forage_learning: bool | None = None,
     ):
         with self.lock:
             obs = [tuple(o) for o in (obstacles if obstacles is not None else [])]
-            self.world = World(obstacles=obs)
-            self.rover = Rover(
-                use_ground_truth=bool(use_ground_truth),
-                gyro_bias=float(gyro_bias),
-                gyro_noise_std=float(gyro_noise_std),
-                speed_noise_std=float(speed_noise_std),
-                seed=int(seed),
-                looming_reflex_enabled=bool(looming_reflex_enabled),
-                visual_reset_enabled=bool(visual_reset_enabled),
-                optomotor_enabled=bool(optomotor_enabled),
-            )
+            self.forage = None
+            self.forage_events = []
+            if forage_learning is None:
+                self.world = World(obstacles=obs)
+                self.rover = Rover(
+                    use_ground_truth=bool(use_ground_truth),
+                    gyro_bias=float(gyro_bias),
+                    gyro_noise_std=float(gyro_noise_std),
+                    speed_noise_std=float(speed_noise_std),
+                    seed=int(seed),
+                    looming_reflex_enabled=bool(looming_reflex_enabled),
+                    visual_reset_enabled=bool(visual_reset_enabled),
+                    optomotor_enabled=bool(optomotor_enabled),
+                )
+            else:
+                food, obs = build_forage_layout(int(seed))
+                self.world = World(obstacles=obs)
+                self.forage = RecurringMission(
+                    self.world, food, int(seed), learning_enabled=forage_learning
+                )
+                self._start_forage_cycle(1)
             self.step_count = 0
             self.auto_return_step = int(auto_return_step)
             self.last_obstacle = None
@@ -134,11 +152,56 @@ class SimulationSession:
                 "looming_reflex_enabled": bool(looming_reflex_enabled),
                 "visual_reset_enabled": bool(visual_reset_enabled),
                 "optomotor_enabled": bool(optomotor_enabled),
+                "forage_learning": forage_learning,
             }
+
+    def _start_forage_cycle(self, cycle):
+        self.forage.start_cycle(cycle)
+        self.rover = self.forage.rover
+        self.forage_cycle = cycle
+        self.forage_cycle_steps = 0
+        self.forage_outcome = None
+        self.forage_food_collected = False
+        self.explore_trail = [[self.rover.x, self.rover.y]]
+        self.return_trail = []
+        self.return_start = None
+
+    def _step_forage(self, dt):
+        if self.forage_outcome:
+            if self.forage_cycle == FORAGE_CYCLES:
+                return False
+            self._start_forage_cycle(self.forage_cycle + 1)
+        tick = self.forage.step(dt)
+        self.step_count += 1
+        self.forage_cycle_steps += 1
+        self.last_obstacle = self.forage.last_obstacle
+        self.last_speed = self.forage.last_command.speed
+        self.last_turn_rate = self.forage.last_command.turn_rate
+        point = [self.rover.x, self.rover.y]
+        if self.forage.mission.state is MissionState.HOME or tick.returned_home:
+            if not self.return_trail:
+                self.return_start = point
+            self.return_trail.append(point)
+        else:
+            self.explore_trail.append(point)
+        if tick.collected_food:
+            self.forage_food_collected = True
+            self.forage_events.append({"cycle": self.forage_cycle, "event": "Food collected"})
+        if tick.returned_home:
+            self.forage_outcome = "Returned home"
+        elif self.forage_cycle_steps >= FORAGE_MAX_STEPS:
+            self.forage_outcome = "Timed out"
+        if self.forage_outcome:
+            self.forage_events.append({"cycle": self.forage_cycle, "event": self.forage_outcome})
+        return True
 
     def step(self, count: int = 1, dt: float = 0.1):
         with self.lock:
             for _ in range(max(1, min(count, 200))):
+                if self.forage is not None:
+                    if not self._step_forage(dt):
+                        break
+                    continue
                 if (
                     self.auto_return_step > 0
                     and self.step_count == self.auto_return_step
@@ -164,7 +227,7 @@ class SimulationSession:
 
     def trigger_return_home(self):
         with self.lock:
-            if self.rover.mode != "RETURN_HOME":
+            if self.forage is None and self.rover.mode != "RETURN_HOME":
                 self.rover.return_home()
                 pt = [self.rover.x, self.rover.y]
                 self.return_start = pt
@@ -172,17 +235,20 @@ class SimulationSession:
 
     def add_obstacle(self, x: float, y: float, radius: float = 0.4):
         with self.lock:
-            self.world.obstacles.append((float(x), float(y), float(radius)))
+            if self.forage is None:
+                self.world.obstacles.append((float(x), float(y), float(radius)))
 
     def add_obstacle_behind(self, distance: float = 1.2, radius: float = 0.55):
         with self.lock:
+            if self.forage is not None:
+                return
             bx = self.rover.x - distance * math.cos(self.rover.heading)
             by = self.rover.y - distance * math.sin(self.rover.heading)
             self.world.obstacles.append((bx, by, float(radius)))
 
     def remove_obstacle(self, index: int):
         with self.lock:
-            if 0 <= index < len(self.world.obstacles):
+            if self.forage is None and 0 <= index < len(self.world.obstacles):
                 self.world.obstacles.pop(index)
 
     def state(self) -> dict:
@@ -193,10 +259,33 @@ class SimulationSession:
                 else self.world.max_sensor_range
             )
             true_dist_home = math.hypot(self.rover.x, self.rover.y)
-            est_dist_home = self.rover.home_vector.distance_from_home()
+            mode = self.rover.mode
+            est_x, est_y = self.rover.home_vector.x, self.rover.home_vector.y
+            est_heading = self.rover.est_heading
+            forage_state = None
+            if self.forage is not None:
+                mission = self.forage.mission
+                cx = mission.cx.decode()
+                est_x, est_y = cx.displacement_xy
+                est_heading = cx.decoded_heading_rad
+                mode = "RETURN_HOME" if mission.state is MissionState.HOME else mission.state.value
+                eye = self.forage.eye_view
+                forage_state = {
+                    "cycle": self.forage_cycle,
+                    "cycles": FORAGE_CYCLES,
+                    "cycle_steps": self.forage_cycle_steps,
+                    "max_steps": FORAGE_MAX_STEPS,
+                    "complete": self.forage_cycle == FORAGE_CYCLES and self.forage_outcome is not None,
+                    "food": self.forage.food_xy,
+                    "food_collected": self.forage_food_collected,
+                    "weight_delta": self.forage.mbon.weight_stats()["weight_delta_l2"],
+                    "events": list(self.forage_events),
+                    "eye": eye.grid.tolist() if eye is not None else None,
+                }
             return {
                 "step": self.step_count,
-                "mode": self.rover.mode,
+                "mode": mode,
+                "forage": forage_state,
                 "avoiding": self.rover.avoiding_obstacle,
                 "recovering": self.rover.recovering,
                 "homing_detour": self.rover.homing_detour,
@@ -218,12 +307,12 @@ class SimulationSession:
                     "heading": self.rover.heading,
                 },
                 "est_pose": {
-                    "x": self.rover.home_vector.x,
-                    "y": self.rover.home_vector.y,
-                    "heading": self.rover.est_heading,
+                    "x": est_x,
+                    "y": est_y,
+                    "heading": est_heading,
                 },
                 "true_dist_home": true_dist_home,
-                "est_dist_home": est_dist_home,
+                "est_dist_home": math.hypot(est_x, est_y),
                 "obstacle_dist": obs_dist,
                 "max_sensor_range": self.world.max_sensor_range,
                 "speed": self.last_speed,
@@ -384,6 +473,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    #compoundEye { display: block; image-rendering: pixelated; cursor: default; border-radius: 4px; }
+    #forageEvents { margin: 8px 0 0; padding-left: 18px; font-size: 12px; }
+    button:disabled, input:disabled, select:disabled { opacity: 0.5; cursor: default; }
   </style>
 </head>
 <body>
@@ -401,13 +493,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
     <canvas id="arena"></canvas>
     <div class="hint">
-      <span>Left-click arena to add an obstacle · Right-click an obstacle to remove it</span>
+      <span id="arenaHint">Left-click arena to add an obstacle · Right-click an obstacle to remove it</span>
       <span class="legend">
         <span><i class="dot" style="background:#38bdf8"></i>Explore</span>
         <span><i class="dot" style="background:#f59e0b"></i>Return Home</span>
         <span><i class="dot" style="background:#34d399"></i>Home (0,0)</span>
         <span><i class="dot" style="background:#a78bfa"></i>Brain Belief</span>
         <span><i class="dot" style="background:#f43f5e"></i>Obstacle</span>
+        <span id="foodLegend" hidden><i class="dot" style="background:#facc15"></i>Food</span>
       </span>
     </div>
   </div>
@@ -448,6 +541,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <div class="card">
       <h3>Scenario &amp; Playback</h3>
       <div class="field">
+        <label for="selMission">Simulation mode</label>
+        <select id="selMission">
+          <option value="explore">Free exploration</option>
+          <option value="learning">Recurring forage · Learning</option>
+          <option value="frozen">Recurring forage · Frozen weights</option>
+        </select>
+      </div>
+      <div class="field">
         <label>Preset Arena</label>
         <select id="selPreset">
           <option value="default">Rich Obstacle Field (Default)</option>
@@ -469,6 +570,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <label><span>Auto Return-Home Step (0 = manual only)</span></label>
         <input id="numAutoReturn" type="number" min="0" max="5000" step="10" value="0" />
       </div>
+    </div>
+
+    <div class="card" id="foragePanel" hidden>
+      <h3>Recurring Forage</h3>
+      <div class="kv">
+        <span class="k">Condition</span><span class="v" id="fCondition"></span>
+        <span class="k">Cycle / Seed</span><span class="v" id="fCycle"></span>
+        <span class="k">Cycle progress</span><span class="v" id="fProgress"></span>
+        <span class="k">MBON weight change (L2)</span><span class="v" id="fWeights"></span>
+      </div>
+      <p class="k">Compound eye (8 × 16, normalized contrast)</p>
+      <canvas id="compoundEye" width="16" height="8" aria-label="Latest compound-eye frame"></canvas>
+      <ol id="forageEvents" aria-label="Food and home events"></ol>
     </div>
 
     <div class="card">
@@ -515,15 +629,25 @@ HTML_PAGE = r"""<!DOCTYPE html>
     let state = null;
     let playing = false;
     let timer = null;
+    let pendingRequests = 0;
+    let requestQueue = Promise.resolve();
     let view = { scale: 65, cx: 2.0, cy: 1.0 };
 
-    async function api(path, body = null) {
+    function api(path, body = null) {
       const opts = body
         ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
         : { method: "GET" };
-      const res = await fetch(path, opts);
-      state = await res.json();
-      render();
+      pendingRequests += 1;
+      requestQueue = requestQueue.then(async () => {
+        const res = await fetch(path, opts);
+        if (!res.ok) throw new Error(`Simulator request failed (${res.status})`);
+        state = await res.json();
+        render();
+      }).catch((error) => {
+        console.error(error);
+        pause();
+      }).finally(() => { pendingRequests -= 1; });
+      return requestQueue;
     }
 
     function worldToScreen(wx, wy) {
@@ -623,6 +747,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
       ctx.lineWidth = 2;
       ctx.stroke();
 
+      if (state.forage && !state.forage.food_collected) {
+        const [fx, fy] = worldToScreen(...state.forage.food);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(fx, fy, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Obstacles
       for (const [obx, oby, r] of state.obstacles) {
         const [sx, sy] = worldToScreen(obx, oby);
@@ -713,9 +845,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       // Update telemetry
       document.getElementById("tStep").textContent = state.step;
       const modeEl = document.getElementById("tMode");
-      modeEl.innerHTML = state.mode === "RETURN_HOME"
-        ? '<span class="badge return">RETURN_HOME</span>'
-        : '<span class="badge explore">EXPLORE</span>';
+      modeEl.textContent = state.mode;
+      modeEl.className = state.mode === "RETURN_HOME" ? "v badge return" : "v badge explore";
       const sub = state.recovering ? "RECOVERING" : state.escape_mode ? "ESCAPE" : state.avoiding ? "AVOIDING" : state.homing_detour ? "DETOUR" : "CRUISE";
       document.getElementById("tSub").innerHTML = (state.avoiding || state.recovering)
         ? `<span class="badge avoid">${sub}</span>` : sub;
@@ -745,20 +876,73 @@ HTML_PAGE = r"""<!DOCTYPE html>
       document.getElementById("bFlow").textContent = `${(b.flow_yaw ?? 0).toFixed(2)} / ${b.looming_triggered ? "ALERT" : "OK"}`;
       document.getElementById("bSnap").textContent = `${b.snapshot_nodes ?? 0} (${(b.snapshot_sim ?? 0).toFixed(2)})`;
       if (b.visual_reset_applied) document.getElementById("bSnap").textContent += " · reset applied";
+      if (state.forage) {
+        for (const id of ["bPfl", "bFlow", "bSnap"]) document.getElementById(id).textContent = "—";
+      }
+      renderForage();
+    }
+
+    function renderForage() {
+      const forage = state.forage;
+      document.getElementById("foragePanel").hidden = !forage;
+      document.getElementById("foodLegend").hidden = !forage;
+      document.getElementById("arenaHint").textContent = forage
+        ? "Seeded E4 arena · Food and home events are logged in the sidebar"
+        : "Left-click arena to add an obstacle · Right-click an obstacle to remove it";
+      for (const id of ["selPreset", "numAutoReturn", "btnReturn", "btnBlockBehind",
+        "chkGT", "chkLoomingReflex", "chkVisualReset", "chkOptomotor",
+        "rngBias", "rngGNoise", "rngSNoise"]) {
+        document.getElementById(id).disabled = Boolean(forage);
+      }
+      for (const id of ["btnPlay", "btnStep", "btnStep10"]) {
+        document.getElementById(id).disabled = Boolean(forage?.complete);
+      }
+      if (!forage) return;
+      if (forage.complete) pause();
+      document.getElementById("fCondition").textContent = state.config.forage_learning ? "Learning" : "Frozen weights";
+      document.getElementById("fCycle").textContent = `${forage.cycle}/${forage.cycles} · ${state.config.seed}`;
+      document.getElementById("fProgress").textContent = forage.complete
+        ? "Run complete" : `${forage.cycle_steps}/${forage.max_steps} steps`;
+      document.getElementById("fWeights").textContent = forage.weight_delta.toFixed(3);
+      const events = forage.events.map(({cycle, event}) => {
+        const item = document.createElement("li");
+        item.textContent = `Cycle ${cycle} · ${event}`;
+        return item;
+      });
+      document.getElementById("forageEvents").replaceChildren(...events);
+      const eye = document.getElementById("compoundEye");
+      const eyeContext = eye.getContext("2d");
+      eyeContext.clearRect(0, 0, eye.width, eye.height);
+      forage.eye?.forEach((row, y) => row.forEach((value, x) => {
+        const gray = Math.round(255 * Math.max(0, Math.min(1, 0.5 + value / 4)));
+        eyeContext.fillStyle = `rgb(${gray}, ${gray}, ${gray})`;
+        eyeContext.fillRect(x, y, 1, 1);
+      }));
+    }
+
+    function pause() {
+      playing = false;
+      if (timer) clearInterval(timer);
+      timer = null;
+      document.getElementById("btnPlay").textContent = "Execute (Play)";
     }
 
     function startLoop() {
       if (timer) clearInterval(timer);
       const fps = Number(document.getElementById("rngFps").value);
       timer = setInterval(() => {
-        if (playing) api("/api/step", { count: 1 });
+        if (playing && !pendingRequests) api("/api/step", { count: 1 });
       }, Math.max(16, Math.floor(1000 / fps)));
     }
 
     document.getElementById("btnPlay").onclick = () => {
-      playing = !playing;
-      document.getElementById("btnPlay").textContent = playing ? "Pause" : "Execute (Play)";
-      if (playing) startLoop();
+      if (playing) {
+        pause();
+      } else {
+        playing = true;
+        document.getElementById("btnPlay").textContent = "Pause";
+        startLoop();
+      }
     };
     document.getElementById("btnStep").onclick = () => api("/api/step", { count: 1 });
     document.getElementById("btnStep10").onclick = () => api("/api/step", { count: 10 });
@@ -767,10 +951,19 @@ HTML_PAGE = r"""<!DOCTYPE html>
     document.getElementById("btnReset").onclick = () => applyReset(false);
     document.getElementById("btnApply").onclick = () => applyReset(false);
     document.getElementById("selPreset").onchange = () => applyReset(true);
+    document.getElementById("selMission").onchange = () => applyReset(true);
 
     function applyReset(fromPreset) {
-      playing = false;
-      document.getElementById("btnPlay").textContent = "Execute (Play)";
+      pause();
+      const missionMode = document.getElementById("selMission").value;
+      const seedInput = document.getElementById("numSeed");
+      const seed = Number(seedInput.value);
+      if (!Number.isSafeInteger(seed) || (missionMode !== "explore" && seed < 0)) {
+        seedInput.setCustomValidity("Enter a whole number (zero or higher for recurring forage).");
+        seedInput.reportValidity();
+        seedInput.setCustomValidity("");
+        return;
+      }
       view.cx = 2.0;
       view.cy = 1.0;
       api("/api/reset", {
@@ -780,10 +973,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
         looming_reflex_enabled: document.getElementById("chkLoomingReflex").checked,
         visual_reset_enabled: document.getElementById("chkVisualReset").checked,
         optomotor_enabled: document.getElementById("chkOptomotor").checked,
+        forage_learning: missionMode === "explore" ? null : missionMode === "learning",
         gyro_bias: Number(document.getElementById("rngBias").value),
         gyro_noise_std: Number(document.getElementById("rngGNoise").value),
         speed_noise_std: Number(document.getElementById("rngSNoise").value),
-        seed: Number(document.getElementById("numSeed").value),
+        seed,
         auto_return_step: Number(document.getElementById("numAutoReturn").value),
       });
     }
@@ -803,6 +997,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     };
 
     canvas.addEventListener("click", (e) => {
+      if (state?.forage) return;
       const rect = canvas.getBoundingClientRect();
       const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       api("/api/obstacle/add", { x: wx, y: wy, radius: 0.4 });
@@ -810,6 +1005,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     canvas.addEventListener("contextmenu", (e) => {
       e.preventDefault();
+      if (state?.forage) return;
       if (!state) return;
       const rect = canvas.getBoundingClientRect();
       const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -828,7 +1024,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }, { passive: false });
 
     resizeCanvas();
-    api("/api/state");
+    api("/api/state").then(() => {
+      if (!state) return;
+      const learning = state.config.forage_learning;
+      document.getElementById("selMission").value = learning === null
+        ? "explore" : learning ? "learning" : "frozen";
+      document.getElementById("numSeed").value = state.config.seed;
+    });
   </script>
 </body>
 </html>
@@ -882,6 +1084,13 @@ class SimulatorHandler(BaseHTTPRequestHandler):
         elif self.path == "/api/obstacle/remove":
             SESSION.remove_obstacle(int(data.get("index", -1)))
         elif self.path == "/api/reset":
+            forage_learning = data.get("forage_learning")
+            seed = data.get("seed", 42)
+            if forage_learning is not None and (
+                not isinstance(forage_learning, bool) or type(seed) is not int or seed < 0
+            ):
+                self._send_json({"error": "Foraging needs a boolean learning option and a non-negative integer seed."}, status=400)
+                return
             preset_key = data.get("preset")
             if preset_key and preset_key in PRESETS:
                 preset = PRESETS[preset_key]
@@ -896,11 +1105,12 @@ class SimulatorHandler(BaseHTTPRequestHandler):
                 gyro_bias=data.get("gyro_bias", 0.0),
                 gyro_noise_std=data.get("gyro_noise_std", 0.0),
                 speed_noise_std=data.get("speed_noise_std", 0.0),
-                seed=data.get("seed", 42),
+                seed=seed,
                 auto_return_step=auto_ret,
                 looming_reflex_enabled=data.get("looming_reflex_enabled", False),
                 visual_reset_enabled=data.get("visual_reset_enabled", False),
                 optomotor_enabled=data.get("optomotor_enabled", False),
+                forage_learning=forage_learning,
             )
         else:
             self._send_json({"error": "unknown endpoint"}, status=404)

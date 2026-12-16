@@ -30,11 +30,11 @@ from learning.mbon import MBONConfig, MBONReadout
 from navigation.heading import normalize_angle
 from navigation.home_vector import HomeVector
 from perception.ommatidia import OmmatidiaEncoder
+from simulation.recurring_mission import FOOD_RADIUS, build_forage_layout
 
 
 ARENA_HALF = 2.0        # 4x4 m enclosed arena [-2, 2] x [-2, 2]
 ROVER_RADIUS = 0.12
-FOOD_RADIUS = 0.30
 HOME_RADIUS = 0.25
 DT = 0.1                # 10 Hz camera & control loop
 EXPLORE_SPEED = 0.40    # m/s realistic rover speed per PRD v3
@@ -59,30 +59,6 @@ class CycleMetrics:
     weight_delta_l2_before: float
     weight_delta_l2_after: float
     modified_fraction_after: float
-
-
-def _build_layout(seed: int) -> tuple[tuple[float, float], list[tuple[float, float, float]]]:
-    """Generate deterministic obstacles and a landmark-rich food patch for one seed."""
-    rng = np.random.default_rng(seed)
-    angle = float(rng.uniform(-math.pi, math.pi))
-    dist = float(rng.uniform(1.1, 1.5))
-    food_xy = (dist * math.cos(angle), dist * math.sin(angle))
-
-    obstacles: list[tuple[float, float, float]] = []
-    attempts = 0
-    while len(obstacles) < 4 and attempts < 40:
-        attempts += 1
-        ox = float(rng.uniform(-1.4, 1.4))
-        oy = float(rng.uniform(-1.4, 1.4))
-        rad = float(rng.uniform(0.18, 0.28))
-        # Keep start (0,0) and food zone unobstructed
-        if math.hypot(ox, oy) < rad + 0.45:
-            continue
-        if math.hypot(ox - food_xy[0], oy - food_xy[1]) < rad + FOOD_RADIUS + 0.25:
-            continue
-        obstacles.append((ox, oy, rad))
-
-    return food_xy, obstacles
 
 
 def _render_arena_camera(
@@ -196,7 +172,7 @@ def _front_clearance(
 
 def run_seed(seed: int, *, learning_enabled: bool, cycles: int = NUM_CYCLES) -> list[CycleMetrics]:
     """Run paired multi-cycle foraging episode for one seed."""
-    food_xy, obstacles = _build_layout(seed)
+    food_xy, obstacles = build_forage_layout(seed)
     rng = np.random.default_rng(seed + 999)
 
     encoder = OmmatidiaEncoder()
