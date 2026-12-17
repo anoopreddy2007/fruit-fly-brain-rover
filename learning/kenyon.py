@@ -6,7 +6,8 @@ k-Winner-Take-All inhibition (~5% active KCs) to orthogonalize visual scenes
 for dopamine-gated associative learning.
 """
 
-from dataclasses import dataclass
+from collections import OrderedDict
+from dataclasses import dataclass, replace
 from typing import Optional
 
 import numpy as np
@@ -50,9 +51,23 @@ class KenyonState:
 class KenyonCellLayer:
     """Fixed sparse random projection + k-WTA Mushroom Body Kenyon Cell layer."""
 
-    def __init__(self, config: Optional[KenyonConfig] = None) -> None:
+    def __init__(
+        self,
+        config: Optional[KenyonConfig] = None,
+        *,
+        cache_repeated_inputs: bool = False,
+    ) -> None:
         self.config = config or KenyonConfig()
         self.weights = self._build_sparse_projection(self.config)
+        self._cached_weights = None
+        self._recent_inputs: OrderedDict[bytes, KenyonState] = OrderedDict()
+        if cache_repeated_inputs:
+            # Back the fixed projection with immutable bytes so cached activations
+            # cannot outlive a change to the matrix used to compute them.
+            self.weights = np.frombuffer(
+                self.weights.tobytes(), dtype=np.float64
+            ).reshape(self.weights.shape)
+            self._cached_weights = self.weights
         self._k_active = max(1, int(round(self.config.n_kcs * self.config.active_fraction)))
 
     @staticmethod
@@ -88,6 +103,24 @@ class KenyonCellLayer:
                 f"Expected input length {self.config.n_inputs}, got {arr.shape[0]}"
             )
 
+        if self.weights is not self._cached_weights:
+            return self._encode_array(arr)
+
+        key = arr.tobytes()
+        state = self._recent_inputs.pop(key, None)
+        if state is None:
+            state = self._encode_array(arr)
+        self._recent_inputs[key] = state
+        # MBON reads the current view and two steering probes each tick.
+        if len(self._recent_inputs) > 3:
+            self._recent_inputs.popitem(last=False)
+        return replace(
+            state,
+            activity=state.activity.copy(),
+            active_indices=state.active_indices.copy(),
+        )
+
+    def _encode_array(self, arr: np.ndarray) -> KenyonState:
         norm = float(np.linalg.norm(arr))
         if norm < self.config.contrast_eps:
             return self._empty_state()

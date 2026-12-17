@@ -1,0 +1,1420 @@
+{
+  "settings": {
+    "seed": 107,
+    "warmup_ticks": 20,
+    "measured_ticks": 120,
+    "repeats": 5,
+    "dt": 0.1
+  },
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.4.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+  },
+  "cases": {
+    "rover_only": {
+      "uncached": {
+        "median_metrics": {
+          "median_tick_ms": 3.652,
+          "p95_tick_ms": 6.308414999999999,
+          "ticks_per_second": 255.39788756150566,
+          "median_step_ms": 3.652,
+          "median_state_and_json_ms": null,
+          "median_payload_bytes": null
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 3.73245,
+            "p95_tick_ms": 7.940194999999999,
+            "ticks_per_second": 240.51879904954987,
+            "median_step_ms": 3.73245,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 3.9181,
+            "p95_tick_ms": 6.941044999999999,
+            "ticks_per_second": 228.5935912643721,
+            "median_step_ms": 3.9181,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 3.0,
+            "p95_tick_ms": 6.308414999999999,
+            "ticks_per_second": 296.80401437322905,
+            "median_step_ms": 3.0,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 3.652,
+            "p95_tick_ms": 6.055439999999999,
+            "ticks_per_second": 255.39788756150566,
+            "median_step_ms": 3.652,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 2.3414,
+            "p95_tick_ms": 4.09547,
+            "ticks_per_second": 378.5712280188137,
+            "median_step_ms": 2.3414,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 360,
+            "self_ms": 67.35,
+            "cumulative_ms": 97.84
+          },
+          {
+            "function": "flow.py:58:_box_sum_3x3",
+            "calls": 1200,
+            "self_ms": 38.392,
+            "cumulative_ms": 165.578
+          },
+          {
+            "function": "flow.py:90:_compute_lk_flow",
+            "calls": 120,
+            "self_ms": 32.025,
+            "cumulative_ms": 246.542
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4150,
+            "self_ms": 23.391,
+            "cumulative_ms": 23.391
+          },
+          {
+            "function": "flow.py:68:_bilinear_sample",
+            "calls": 360,
+            "self_ms": 23.044,
+            "cumulative_ms": 31.031
+          },
+          {
+            "function": "_stride_tricks_impl.py:373:_broadcast_to",
+            "calls": 1440,
+            "self_ms": 21.623,
+            "cumulative_ms": 28.385
+          },
+          {
+            "function": "_arraypad_impl.py:546:pad",
+            "calls": 1200,
+            "self_ms": 20.693,
+            "cumulative_ms": 126.833
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 240,
+            "self_ms": 19.809,
+            "cumulative_ms": 23.534
+          },
+          {
+            "function": "_function_base_impl.py:1002:gradient",
+            "calls": 240,
+            "self_ms": 16.03,
+            "cumulative_ms": 23.002
+          },
+          {
+            "function": "snapshots.py:72:align_ommatidia_view",
+            "calls": 240,
+            "self_ms": 12.35,
+            "cumulative_ms": 19.685
+          },
+          {
+            "function": "_arraypad_impl.py:87:_pad_simple",
+            "calls": 1200,
+            "self_ms": 11.179,
+            "cumulative_ms": 18.757
+          },
+          {
+            "function": "rover.py:329:step",
+            "calls": 120,
+            "self_ms": 10.992,
+            "cumulative_ms": 603.939
+          }
+        ],
+        "peak_traced_bytes": 89728,
+        "replay": {
+          "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+          "contact_ticks": 0,
+          "dashboard_sha256": null,
+          "forage_events": null
+        }
+      },
+      "cached": {
+        "median_metrics": {
+          "median_tick_ms": 2.7576,
+          "p95_tick_ms": 4.753799999999999,
+          "ticks_per_second": 332.2935314910426,
+          "median_step_ms": 2.7576,
+          "median_state_and_json_ms": null,
+          "median_payload_bytes": null
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 2.7576,
+            "p95_tick_ms": 4.753799999999999,
+            "ticks_per_second": 332.6109208915414,
+            "median_step_ms": 2.7576,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 2.08205,
+            "p95_tick_ms": 3.68477,
+            "ticks_per_second": 425.8686833914762,
+            "median_step_ms": 2.08205,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 3.04005,
+            "p95_tick_ms": 5.89753,
+            "ticks_per_second": 295.17499572611206,
+            "median_step_ms": 3.04005,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 2.45885,
+            "p95_tick_ms": 5.99277,
+            "ticks_per_second": 319.37266691613223,
+            "median_step_ms": 2.45885,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          },
+          {
+            "median_tick_ms": 2.9529,
+            "p95_tick_ms": 4.355695,
+            "ticks_per_second": 332.2935314910426,
+            "median_step_ms": 2.9529,
+            "median_state_and_json_ms": null,
+            "median_payload_bytes": null
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "flow.py:58:_box_sum_3x3",
+            "calls": 1200,
+            "self_ms": 34.072,
+            "cumulative_ms": 147.561
+          },
+          {
+            "function": "flow.py:90:_compute_lk_flow",
+            "calls": 120,
+            "self_ms": 23.774,
+            "cumulative_ms": 214.56
+          },
+          {
+            "function": "flow.py:68:_bilinear_sample",
+            "calls": 360,
+            "self_ms": 21.092,
+            "cumulative_ms": 28.03
+          },
+          {
+            "function": "_stride_tricks_impl.py:373:_broadcast_to",
+            "calls": 1440,
+            "self_ms": 19.987,
+            "cumulative_ms": 25.607
+          },
+          {
+            "function": "_arraypad_impl.py:546:pad",
+            "calls": 1200,
+            "self_ms": 18.645,
+            "cumulative_ms": 113.064
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 3895,
+            "self_ms": 18.503,
+            "cumulative_ms": 18.503
+          },
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 105,
+            "self_ms": 16.956,
+            "cumulative_ms": 25.929
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 240,
+            "self_ms": 14.43,
+            "cumulative_ms": 17.398
+          },
+          {
+            "function": "_function_base_impl.py:1002:gradient",
+            "calls": 240,
+            "self_ms": 13.445,
+            "cumulative_ms": 19.744
+          },
+          {
+            "function": "snapshots.py:72:align_ommatidia_view",
+            "calls": 240,
+            "self_ms": 11.458,
+            "cumulative_ms": 18.538
+          },
+          {
+            "function": "_arraypad_impl.py:87:_pad_simple",
+            "calls": 1200,
+            "self_ms": 10.215,
+            "cumulative_ms": 15.693
+          },
+          {
+            "function": "_arraypad_impl.py:130:_set_pad_area",
+            "calls": 2400,
+            "self_ms": 9.967,
+            "cumulative_ms": 12.559
+          }
+        ],
+        "peak_traced_bytes": 141721,
+        "replay": {
+          "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+          "contact_ticks": 0,
+          "dashboard_sha256": null,
+          "forage_events": null
+        }
+      },
+      "median_tick_speedup_pct": 24.49069003285871
+    },
+    "explore_dashboard": {
+      "uncached": {
+        "median_metrics": {
+          "median_tick_ms": 3.68205,
+          "p95_tick_ms": 6.483355,
+          "ticks_per_second": 234.62194876599608,
+          "median_step_ms": 3.32655,
+          "median_state_and_json_ms": 0.36315,
+          "median_payload_bytes": 6070.5
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 3.41875,
+            "p95_tick_ms": 5.722434999999999,
+            "ticks_per_second": 272.13272457242846,
+            "median_step_ms": 3.0825,
+            "median_state_and_json_ms": 0.36315,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 4.94505,
+            "p95_tick_ms": 9.846204999999996,
+            "ticks_per_second": 175.81330502348428,
+            "median_step_ms": 4.42645,
+            "median_state_and_json_ms": 0.4606,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 3.68205,
+            "p95_tick_ms": 6.679414999999999,
+            "ticks_per_second": 234.62194876599608,
+            "median_step_ms": 3.32655,
+            "median_state_and_json_ms": 0.36275,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 3.0414,
+            "p95_tick_ms": 4.973795,
+            "ticks_per_second": 298.26143410062747,
+            "median_step_ms": 2.63685,
+            "median_state_and_json_ms": 0.31355,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 4.3436,
+            "p95_tick_ms": 6.483355,
+            "ticks_per_second": 220.65122635193467,
+            "median_step_ms": 3.88165,
+            "median_state_and_json_ms": 0.39505,
+            "median_payload_bytes": 6070.5
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 360,
+            "self_ms": 57.541,
+            "cumulative_ms": 90.296
+          },
+          {
+            "function": "flow.py:58:_box_sum_3x3",
+            "calls": 1200,
+            "self_ms": 45.717,
+            "cumulative_ms": 189.175
+          },
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 45.068,
+            "cumulative_ms": 45.068
+          },
+          {
+            "function": "flow.py:90:_compute_lk_flow",
+            "calls": 120,
+            "self_ms": 32.493,
+            "cumulative_ms": 273.709
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4150,
+            "self_ms": 29.543,
+            "cumulative_ms": 29.543
+          },
+          {
+            "function": "flow.py:68:_bilinear_sample",
+            "calls": 360,
+            "self_ms": 26.106,
+            "cumulative_ms": 36.512
+          },
+          {
+            "function": "_arraypad_impl.py:546:pad",
+            "calls": 1200,
+            "self_ms": 23.823,
+            "cumulative_ms": 143.033
+          },
+          {
+            "function": "_stride_tricks_impl.py:373:_broadcast_to",
+            "calls": 1440,
+            "self_ms": 23.279,
+            "cumulative_ms": 29.979
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 240,
+            "self_ms": 17.697,
+            "cumulative_ms": 21.521
+          },
+          {
+            "function": "_function_base_impl.py:1002:gradient",
+            "calls": 240,
+            "self_ms": 16.688,
+            "cumulative_ms": 23.515
+          },
+          {
+            "function": "_arraypad_impl.py:130:_set_pad_area",
+            "calls": 2400,
+            "self_ms": 12.742,
+            "cumulative_ms": 15.712
+          },
+          {
+            "function": "_arraypad_impl.py:87:_pad_simple",
+            "calls": 1200,
+            "self_ms": 12.265,
+            "cumulative_ms": 18.102
+          }
+        ],
+        "peak_traced_bytes": 106124,
+        "replay": {
+          "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+          "contact_ticks": 0,
+          "dashboard_sha256": "4685c949d7153681c8a5c8f59da7d65dbf58c7a0ee88bd410ac3b3f3ea49c1b6",
+          "forage_events": null
+        }
+      },
+      "cached": {
+        "median_metrics": {
+          "median_tick_ms": 2.98605,
+          "p95_tick_ms": 5.306429999999998,
+          "ticks_per_second": 326.94732551638606,
+          "median_step_ms": 2.6135,
+          "median_state_and_json_ms": 0.3334,
+          "median_payload_bytes": 6070.5
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 2.98605,
+            "p95_tick_ms": 4.39599,
+            "ticks_per_second": 330.06096225972937,
+            "median_step_ms": 2.6608,
+            "median_state_and_json_ms": 0.32155,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 2.4263,
+            "p95_tick_ms": 5.89339,
+            "ticks_per_second": 342.8766378431231,
+            "median_step_ms": 2.1135,
+            "median_state_and_json_ms": 0.31195,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 3.0526,
+            "p95_tick_ms": 6.199524999999998,
+            "ticks_per_second": 285.6291410274842,
+            "median_step_ms": 2.6135,
+            "median_state_and_json_ms": 0.3447,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 3.18025,
+            "p95_tick_ms": 5.306429999999998,
+            "ticks_per_second": 295.1725271122116,
+            "median_step_ms": 2.7754,
+            "median_state_and_json_ms": 0.3507,
+            "median_payload_bytes": 6070.5
+          },
+          {
+            "median_tick_ms": 2.93445,
+            "p95_tick_ms": 4.356915,
+            "ticks_per_second": 326.94732551638606,
+            "median_step_ms": 2.5765,
+            "median_state_and_json_ms": 0.3334,
+            "median_payload_bytes": 6070.5
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 40.344,
+            "cumulative_ms": 40.344
+          },
+          {
+            "function": "flow.py:58:_box_sum_3x3",
+            "calls": 1200,
+            "self_ms": 40.305,
+            "cumulative_ms": 161.481
+          },
+          {
+            "function": "flow.py:90:_compute_lk_flow",
+            "calls": 120,
+            "self_ms": 28.749,
+            "cumulative_ms": 237.895
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 3895,
+            "self_ms": 24.759,
+            "cumulative_ms": 24.759
+          },
+          {
+            "function": "flow.py:68:_bilinear_sample",
+            "calls": 360,
+            "self_ms": 22.863,
+            "cumulative_ms": 30.506
+          },
+          {
+            "function": "_stride_tricks_impl.py:373:_broadcast_to",
+            "calls": 1440,
+            "self_ms": 20.807,
+            "cumulative_ms": 27.258
+          },
+          {
+            "function": "_arraypad_impl.py:546:pad",
+            "calls": 1200,
+            "self_ms": 19.39,
+            "cumulative_ms": 120.841
+          },
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 105,
+            "self_ms": 17.734,
+            "cumulative_ms": 26.327
+          },
+          {
+            "function": "_function_base_impl.py:1002:gradient",
+            "calls": 240,
+            "self_ms": 16.687,
+            "cumulative_ms": 24.094
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 240,
+            "self_ms": 16.525,
+            "cumulative_ms": 20.092
+          },
+          {
+            "function": "_methods.py:96:_clip",
+            "calls": 2042,
+            "self_ms": 11.956,
+            "cumulative_ms": 11.956
+          },
+          {
+            "function": "snapshots.py:72:align_ommatidia_view",
+            "calls": 240,
+            "self_ms": 11.494,
+            "cumulative_ms": 18.935
+          }
+        ],
+        "peak_traced_bytes": 160476,
+        "replay": {
+          "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+          "contact_ticks": 0,
+          "dashboard_sha256": "4685c949d7153681c8a5c8f59da7d65dbf58c7a0ee88bd410ac3b3f3ea49c1b6",
+          "forage_events": null
+        }
+      },
+      "median_tick_speedup_pct": 18.902513545443433
+    },
+    "forage_learning_dashboard": {
+      "uncached": {
+        "median_metrics": {
+          "median_tick_ms": 1.91225,
+          "p95_tick_ms": 3.33745,
+          "ticks_per_second": 428.3855398461025,
+          "median_step_ms": 1.38245,
+          "median_state_and_json_ms": 0.52185,
+          "median_payload_bytes": 7051.0
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 1.91225,
+            "p95_tick_ms": 3.33745,
+            "ticks_per_second": 428.3855398461025,
+            "median_step_ms": 1.38245,
+            "median_state_and_json_ms": 0.52185,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 2.46215,
+            "p95_tick_ms": 4.0159899999999995,
+            "ticks_per_second": 348.3161526391044,
+            "median_step_ms": 1.7314,
+            "median_state_and_json_ms": 0.6262,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 1.36825,
+            "p95_tick_ms": 2.8968549999999995,
+            "ticks_per_second": 537.8370613658641,
+            "median_step_ms": 0.9772,
+            "median_state_and_json_ms": 0.3756,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 1.2901,
+            "p95_tick_ms": 2.3205349999999996,
+            "ticks_per_second": 602.2294534366224,
+            "median_step_ms": 0.91605,
+            "median_state_and_json_ms": 0.3485,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 2.04875,
+            "p95_tick_ms": 3.88791,
+            "ticks_per_second": 382.8906585527882,
+            "median_step_ms": 1.4921,
+            "median_state_and_json_ms": 0.5438,
+            "median_payload_bytes": 7051.0
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 360,
+            "self_ms": 69.163,
+            "cumulative_ms": 108.288
+          },
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 42.239,
+            "cumulative_ms": 42.239
+          },
+          {
+            "function": "kenyon.py:71:_build_sparse_projection",
+            "calls": 1,
+            "self_ms": 32.18,
+            "cumulative_ms": 67.607
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4160,
+            "self_ms": 24.413,
+            "cumulative_ms": 24.413
+          },
+          {
+            "function": "function_base.py:27:linspace",
+            "calls": 242,
+            "self_ms": 12.6,
+            "cumulative_ms": 15.967
+          },
+          {
+            "function": "mbon.py:142:weight_stats",
+            "calls": 240,
+            "self_ms": 12.401,
+            "cumulative_ms": 42.737
+          },
+          {
+            "function": "numeric.py:323:full",
+            "calls": 2002,
+            "self_ms": 9.759,
+            "cumulative_ms": 11.609
+          },
+          {
+            "function": "~:0:<method 'argpartition' of 'numpy.ndarray' objects>",
+            "calls": 360,
+            "self_ms": 9.587,
+            "cumulative_ms": 9.587
+          },
+          {
+            "function": "cx.py:118:decode",
+            "calls": 361,
+            "self_ms": 9.574,
+            "cumulative_ms": 13.719
+          },
+          {
+            "function": "_methods.py:115:_mean",
+            "calls": 960,
+            "self_ms": 8.984,
+            "cumulative_ms": 22.708
+          },
+          {
+            "function": "fromnumeric.py:66:_wrapreduction",
+            "calls": 2600,
+            "self_ms": 8.668,
+            "cumulative_ms": 26.996
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 120,
+            "self_ms": 8.601,
+            "cumulative_ms": 11.416
+          }
+        ],
+        "peak_traced_bytes": 2151268,
+        "replay": {
+          "trajectory_sha256": "6a299e2449afd8b64eeea3ee96e62fdf5edf5f33bc2b109ea909e280160f61c2",
+          "contact_ticks": 0,
+          "dashboard_sha256": "ff036b664c51ca704488c44c7c738d7cc337ea9620d2c9b59b9f3263a4b8cfe2",
+          "forage_events": [
+            {
+              "cycle": 1,
+              "event": "Food collected"
+            },
+            {
+              "cycle": 1,
+              "event": "Returned home"
+            }
+          ]
+        }
+      },
+      "cached": {
+        "median_metrics": {
+          "median_tick_ms": 1.59145,
+          "p95_tick_ms": 3.012304999999999,
+          "ticks_per_second": 507.621514015007,
+          "median_step_ms": 1.1724,
+          "median_state_and_json_ms": 0.42285,
+          "median_payload_bytes": 7051.0
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 1.12435,
+            "p95_tick_ms": 2.165555,
+            "ticks_per_second": 741.7861096842031,
+            "median_step_ms": 0.7725,
+            "median_state_and_json_ms": 0.3431,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 2.01025,
+            "p95_tick_ms": 5.773855,
+            "ticks_per_second": 360.8808741256533,
+            "median_step_ms": 1.38205,
+            "median_state_and_json_ms": 0.56495,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 2.1367,
+            "p95_tick_ms": 4.5698,
+            "ticks_per_second": 366.8418948117551,
+            "median_step_ms": 1.47145,
+            "median_state_and_json_ms": 0.5508,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 1.59145,
+            "p95_tick_ms": 3.012304999999999,
+            "ticks_per_second": 507.621514015007,
+            "median_step_ms": 1.1724,
+            "median_state_and_json_ms": 0.42285,
+            "median_payload_bytes": 7051.0
+          },
+          {
+            "median_tick_ms": 1.35625,
+            "p95_tick_ms": 2.2885649999999997,
+            "ticks_per_second": 600.7395103372252,
+            "median_step_ms": 0.94965,
+            "median_state_and_json_ms": 0.41175,
+            "median_payload_bytes": 7051.0
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 44.932,
+            "cumulative_ms": 44.932
+          },
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 210,
+            "self_ms": 43.288,
+            "cumulative_ms": 69.914
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4010,
+            "self_ms": 21.401,
+            "cumulative_ms": 21.401
+          },
+          {
+            "function": "kenyon.py:71:_build_sparse_projection",
+            "calls": 1,
+            "self_ms": 18.215,
+            "cumulative_ms": 40.24
+          },
+          {
+            "function": "mbon.py:142:weight_stats",
+            "calls": 240,
+            "self_ms": 15.566,
+            "cumulative_ms": 51.469
+          },
+          {
+            "function": "cx.py:118:decode",
+            "calls": 361,
+            "self_ms": 9.606,
+            "cumulative_ms": 12.722
+          },
+          {
+            "function": "_methods.py:115:_mean",
+            "calls": 960,
+            "self_ms": 9.145,
+            "cumulative_ms": 24.676
+          },
+          {
+            "function": "fromnumeric.py:66:_wrapreduction",
+            "calls": 2600,
+            "self_ms": 8.942,
+            "cumulative_ms": 22.255
+          },
+          {
+            "function": "function_base.py:27:linspace",
+            "calls": 242,
+            "self_ms": 8.039,
+            "cumulative_ms": 11.475
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 120,
+            "self_ms": 7.853,
+            "cumulative_ms": 10.878
+          },
+          {
+            "function": "world.py:87:render_eye_frame",
+            "calls": 120,
+            "self_ms": 7.813,
+            "cumulative_ms": 34.255
+          },
+          {
+            "function": "recurring_mission.py:94:step",
+            "calls": 120,
+            "self_ms": 6.984,
+            "cumulative_ms": 242.056
+          }
+        ],
+        "peak_traced_bytes": 4185220,
+        "replay": {
+          "trajectory_sha256": "6a299e2449afd8b64eeea3ee96e62fdf5edf5f33bc2b109ea909e280160f61c2",
+          "contact_ticks": 0,
+          "dashboard_sha256": "ff036b664c51ca704488c44c7c738d7cc337ea9620d2c9b59b9f3263a4b8cfe2",
+          "forage_events": [
+            {
+              "cycle": 1,
+              "event": "Food collected"
+            },
+            {
+              "cycle": 1,
+              "event": "Returned home"
+            }
+          ]
+        }
+      },
+      "median_tick_speedup_pct": 16.776049156752514
+    },
+    "forage_frozen_dashboard": {
+      "uncached": {
+        "median_metrics": {
+          "median_tick_ms": 1.97075,
+          "p95_tick_ms": 4.547139999999999,
+          "ticks_per_second": 358.74739758658666,
+          "median_step_ms": 1.3867,
+          "median_state_and_json_ms": 0.48045,
+          "median_payload_bytes": 7052.0
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 2.53645,
+            "p95_tick_ms": 5.080884999999999,
+            "ticks_per_second": 323.57982835708003,
+            "median_step_ms": 1.85355,
+            "median_state_and_json_ms": 0.6029,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.76115,
+            "p95_tick_ms": 3.1078399999999995,
+            "ticks_per_second": 453.56393531724717,
+            "median_step_ms": 1.25885,
+            "median_state_and_json_ms": 0.48045,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 2.90355,
+            "p95_tick_ms": 7.2766949999999975,
+            "ticks_per_second": 266.79217756442307,
+            "median_step_ms": 2.0789,
+            "median_state_and_json_ms": 0.69965,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.97075,
+            "p95_tick_ms": 4.547139999999999,
+            "ticks_per_second": 358.74739758658666,
+            "median_step_ms": 1.3867,
+            "median_state_and_json_ms": 0.44785,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.62105,
+            "p95_tick_ms": 3.9076349999999995,
+            "ticks_per_second": 438.6970259631867,
+            "median_step_ms": 1.23735,
+            "median_state_and_json_ms": 0.4381,
+            "median_payload_bytes": 7052.0
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 360,
+            "self_ms": 61.74,
+            "cumulative_ms": 94.331
+          },
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 44.313,
+            "cumulative_ms": 44.313
+          },
+          {
+            "function": "kenyon.py:71:_build_sparse_projection",
+            "calls": 1,
+            "self_ms": 35.448,
+            "cumulative_ms": 82.247
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4160,
+            "self_ms": 29.352,
+            "cumulative_ms": 29.352
+          },
+          {
+            "function": "mbon.py:142:weight_stats",
+            "calls": 240,
+            "self_ms": 12.419,
+            "cumulative_ms": 45.504
+          },
+          {
+            "function": "fromnumeric.py:66:_wrapreduction",
+            "calls": 2600,
+            "self_ms": 12.057,
+            "cumulative_ms": 34.386
+          },
+          {
+            "function": "numeric.py:323:full",
+            "calls": 2002,
+            "self_ms": 11.145,
+            "cumulative_ms": 13.734
+          },
+          {
+            "function": "~:0:<method 'argpartition' of 'numpy.ndarray' objects>",
+            "calls": 360,
+            "self_ms": 8.629,
+            "cumulative_ms": 8.629
+          },
+          {
+            "function": "function_base.py:27:linspace",
+            "calls": 242,
+            "self_ms": 8.203,
+            "cumulative_ms": 11.667
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 120,
+            "self_ms": 8.085,
+            "cumulative_ms": 10.818
+          },
+          {
+            "function": "cx.py:118:decode",
+            "calls": 361,
+            "self_ms": 7.878,
+            "cumulative_ms": 10.808
+          },
+          {
+            "function": "_methods.py:115:_mean",
+            "calls": 960,
+            "self_ms": 7.522,
+            "cumulative_ms": 21.611
+          }
+        ],
+        "peak_traced_bytes": 2151228,
+        "replay": {
+          "trajectory_sha256": "8b9e08afd9eca02799ab8d507a0b1e53277d46d64ec8bfd7d178cf2cd1218c65",
+          "contact_ticks": 0,
+          "dashboard_sha256": "89d72d7045d890841060404bb4e54b64ab3965b201c622b54ee5ccbfc409fde6",
+          "forage_events": [
+            {
+              "cycle": 1,
+              "event": "Food collected"
+            },
+            {
+              "cycle": 1,
+              "event": "Returned home"
+            }
+          ]
+        }
+      },
+      "cached": {
+        "median_metrics": {
+          "median_tick_ms": 1.51245,
+          "p95_tick_ms": 3.2223099999999993,
+          "ticks_per_second": 498.2498972359587,
+          "median_step_ms": 1.04425,
+          "median_state_and_json_ms": 0.4265,
+          "median_payload_bytes": 7052.0
+        },
+        "repetitions": [
+          {
+            "median_tick_ms": 1.5787,
+            "p95_tick_ms": 3.2223099999999993,
+            "ticks_per_second": 504.5429891649393,
+            "median_step_ms": 1.04425,
+            "median_state_and_json_ms": 0.4701,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.49055,
+            "p95_tick_ms": 3.1337499999999996,
+            "ticks_per_second": 498.2498972359587,
+            "median_step_ms": 1.07055,
+            "median_state_and_json_ms": 0.4265,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.355,
+            "p95_tick_ms": 2.605039999999999,
+            "ticks_per_second": 597.6670068388047,
+            "median_step_ms": 0.8825,
+            "median_state_and_json_ms": 0.4081,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 1.51245,
+            "p95_tick_ms": 3.8043749999999994,
+            "ticks_per_second": 485.9175033558678,
+            "median_step_ms": 1.0052,
+            "median_state_and_json_ms": 0.4191,
+            "median_payload_bytes": 7052.0
+          },
+          {
+            "median_tick_ms": 2.02565,
+            "p95_tick_ms": 3.643095,
+            "ticks_per_second": 433.7165459970854,
+            "median_step_ms": 1.4153,
+            "median_state_and_json_ms": 0.51835,
+            "median_payload_bytes": 7052.0
+          }
+        ],
+        "profile_by_self_time": [
+          {
+            "function": "encoder.py:207:iterencode",
+            "calls": 120,
+            "self_ms": 44.519,
+            "cumulative_ms": 44.519
+          },
+          {
+            "function": "kenyon.py:117:_encode_array",
+            "calls": 210,
+            "self_ms": 43.794,
+            "cumulative_ms": 66.896
+          },
+          {
+            "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+            "calls": 4010,
+            "self_ms": 24.565,
+            "cumulative_ms": 24.565
+          },
+          {
+            "function": "kenyon.py:71:_build_sparse_projection",
+            "calls": 1,
+            "self_ms": 24.171,
+            "cumulative_ms": 58.361
+          },
+          {
+            "function": "mbon.py:142:weight_stats",
+            "calls": 240,
+            "self_ms": 12.872,
+            "cumulative_ms": 41.339
+          },
+          {
+            "function": "fromnumeric.py:66:_wrapreduction",
+            "calls": 2600,
+            "self_ms": 9.031,
+            "cumulative_ms": 27.439
+          },
+          {
+            "function": "world.py:87:render_eye_frame",
+            "calls": 120,
+            "self_ms": 8.554,
+            "cumulative_ms": 34.386
+          },
+          {
+            "function": "numeric.py:323:full",
+            "calls": 2002,
+            "self_ms": 8.341,
+            "cumulative_ms": 10.116
+          },
+          {
+            "function": "world.py:53:ray_sensors",
+            "calls": 120,
+            "self_ms": 8.034,
+            "cumulative_ms": 11.12
+          },
+          {
+            "function": "function_base.py:27:linspace",
+            "calls": 242,
+            "self_ms": 7.863,
+            "cumulative_ms": 11.216
+          },
+          {
+            "function": "cx.py:118:decode",
+            "calls": 361,
+            "self_ms": 7.489,
+            "cumulative_ms": 10.714
+          },
+          {
+            "function": "_methods.py:115:_mean",
+            "calls": 960,
+            "self_ms": 6.979,
+            "cumulative_ms": 19.76
+          }
+        ],
+        "peak_traced_bytes": 4185220,
+        "replay": {
+          "trajectory_sha256": "8b9e08afd9eca02799ab8d507a0b1e53277d46d64ec8bfd7d178cf2cd1218c65",
+          "contact_ticks": 0,
+          "dashboard_sha256": "89d72d7045d890841060404bb4e54b64ab3965b201c622b54ee5ccbfc409fde6",
+          "forage_events": [
+            {
+              "cycle": 1,
+              "event": "Food collected"
+            },
+            {
+              "cycle": 1,
+              "event": "Returned home"
+            }
+          ]
+        }
+      },
+      "median_tick_speedup_pct": 23.25510592414055
+    }
+  },
+  "additional_exact_replays": [
+    {
+      "case": "rover_only",
+      "seed": 100,
+      "ticks": 300,
+      "trajectory_sha256": "1c0b03dfdaaad5dc96aad690ae96572e631e11837b5ff421d28f52022c4b2b7b",
+      "contact_ticks": 0,
+      "dashboard_sha256": null,
+      "forage_events": null
+    },
+    {
+      "case": "explore_dashboard",
+      "seed": 100,
+      "ticks": 300,
+      "trajectory_sha256": "1c0b03dfdaaad5dc96aad690ae96572e631e11837b5ff421d28f52022c4b2b7b",
+      "contact_ticks": 0,
+      "dashboard_sha256": "4092bb8d66bac34a198c0fabeff4ed3269f3dbc425f085763a2849fd71d02972",
+      "forage_events": null
+    },
+    {
+      "case": "forage_learning_dashboard",
+      "seed": 100,
+      "ticks": 300,
+      "trajectory_sha256": "42f9247472aa7c8fcfb187827c4bbfbd535245910e756e02001ca00c6f832ca8",
+      "contact_ticks": 0,
+      "dashboard_sha256": "02e888175ecbaa9de8cac337274c37b8c7f140738e2eb8883f687f2cf4d59c5e",
+      "forage_events": []
+    },
+    {
+      "case": "forage_frozen_dashboard",
+      "seed": 100,
+      "ticks": 300,
+      "trajectory_sha256": "42f9247472aa7c8fcfb187827c4bbfbd535245910e756e02001ca00c6f832ca8",
+      "contact_ticks": 0,
+      "dashboard_sha256": "0f9e756802cae0efcb17cd564f18e6fa3c624347046db38516fd7696e4c6f10e",
+      "forage_events": []
+    },
+    {
+      "case": "rover_only",
+      "seed": 114,
+      "ticks": 300,
+      "trajectory_sha256": "1c0b03dfdaaad5dc96aad690ae96572e631e11837b5ff421d28f52022c4b2b7b",
+      "contact_ticks": 0,
+      "dashboard_sha256": null,
+      "forage_events": null
+    },
+    {
+      "case": "explore_dashboard",
+      "seed": 114,
+      "ticks": 300,
+      "trajectory_sha256": "1c0b03dfdaaad5dc96aad690ae96572e631e11837b5ff421d28f52022c4b2b7b",
+      "contact_ticks": 0,
+      "dashboard_sha256": "2416bc654253340247dd6ad3534af3bb1620addf68d4e1eafe50f340d3225531",
+      "forage_events": null
+    },
+    {
+      "case": "forage_learning_dashboard",
+      "seed": 114,
+      "ticks": 300,
+      "trajectory_sha256": "5d1eb6e915baee46fd430626627d0546adb6032187c5a6a4619082ce9c3dc32a",
+      "contact_ticks": 0,
+      "dashboard_sha256": "dccc31fb4ad9ea21e5c74e4beedab7e88915adfb631f510ac4a5fd25553dbb4f",
+      "forage_events": [
+        {
+          "cycle": 1,
+          "event": "Food collected"
+        },
+        {
+          "cycle": 1,
+          "event": "Returned home"
+        },
+        {
+          "cycle": 2,
+          "event": "Food collected"
+        },
+        {
+          "cycle": 2,
+          "event": "Returned home"
+        }
+      ]
+    },
+    {
+      "case": "forage_frozen_dashboard",
+      "seed": 114,
+      "ticks": 300,
+      "trajectory_sha256": "4269855c46ebe4c2eacd72e6199e75f334a67c748d2b173686563d29beae962f",
+      "contact_ticks": 0,
+      "dashboard_sha256": "277a3f5068ce11631c66bee1661b59431733cb5ae8ed0eaac450b06e0c69584c",
+      "forage_events": [
+        {
+          "cycle": 1,
+          "event": "Food collected"
+        },
+        {
+          "cycle": 1,
+          "event": "Returned home"
+        },
+        {
+          "cycle": 2,
+          "event": "Food collected"
+        },
+        {
+          "cycle": 2,
+          "event": "Returned home"
+        }
+      ]
+    }
+  ],
+  "matching_e3_encounters": [
+    {
+      "scenario": "head_on",
+      "seed": 100,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.2890940209248111,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "head_on",
+      "seed": 100,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.2890940209248111,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "head_on",
+      "seed": 101,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.28355175303274177,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "head_on",
+      "seed": 101,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.28355175303274177,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "head_on",
+      "seed": 102,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.31986693481068923,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "head_on",
+      "seed": 102,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.31986693481068923,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 100,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.5913042907491107,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 100,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.5913042907491107,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 101,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.6376883212621053,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 101,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.6376883212621053,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 102,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": 0.5815566351766018,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "offset",
+      "seed": 102,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": 0.5815566351766018,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 100,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 100,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 101,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 101,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 102,
+      "looming_enabled": false,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    },
+    {
+      "scenario": "empty",
+      "seed": 102,
+      "looming_enabled": true,
+      "collided": false,
+      "min_clearance_m": null,
+      "range_interventions": 0,
+      "looming_interventions": 0
+    }
+  ],
+  "matching_forced_governor_checks": {
+    "commands": [
+      {
+        "speed": 0.0,
+        "turn_rate": -0.85
+      },
+      {
+        "speed": 0.0,
+        "turn_rate": 1.0
+      }
+    ],
+    "range_interventions": 1,
+    "looming_interventions": 1,
+    "pose": [
+      1.0825332605509481,
+      -0.4443583187150666,
+      -0.7026749208701029
+    ]
+  }
+}
