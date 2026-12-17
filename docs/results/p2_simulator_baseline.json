@@ -1,0 +1,511 @@
+{
+  "environment": {
+    "python": "3.14.5",
+    "numpy": "2.4.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "logical_cpus": 12,
+    "thread_settings": {
+      "OPENBLAS_NUM_THREADS": null,
+      "OMP_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null
+    }
+  },
+  "settings": {
+    "seed": 107,
+    "dt_s": 0.1,
+    "warmup": 20,
+    "ticks": 120,
+    "repeats": 3,
+    "exploration_preset": "default",
+    "exploration_feature_switches": "defaults (off)"
+  },
+  "cases": {
+    "rover_only": {
+      "metrics": {
+        "median_tick_ms": 3.23615,
+        "p95_tick_ms": 5.300155,
+        "ticks_per_second": 283.54335626017655,
+        "median_step_ms": 3.23615,
+        "median_state_and_json_ms": null,
+        "median_payload_bytes": null
+      },
+      "repetitions": [
+        {
+          "median_tick_ms": 3.73045,
+          "p95_tick_ms": 7.9496,
+          "ticks_per_second": 238.49196759053154,
+          "median_step_ms": 3.73045,
+          "median_state_and_json_ms": null,
+          "median_payload_bytes": null
+        },
+        {
+          "median_tick_ms": 3.23615,
+          "p95_tick_ms": 5.273179999999999,
+          "ticks_per_second": 283.54335626017655,
+          "median_step_ms": 3.23615,
+          "median_state_and_json_ms": null,
+          "median_payload_bytes": null
+        },
+        {
+          "median_tick_ms": 2.9467,
+          "p95_tick_ms": 5.300155,
+          "ticks_per_second": 306.4061873622768,
+          "median_step_ms": 2.9467,
+          "median_state_and_json_ms": null,
+          "median_payload_bytes": null
+        }
+      ],
+      "peak_traced_bytes": 88491,
+      "replay": {
+        "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+        "contact_ticks": 0,
+        "dashboard_sha256": null,
+        "forage_events": null
+      },
+      "profile_by_self_time": [
+        {
+          "function": "kenyon.py:80:encode_vector",
+          "calls": 360,
+          "self_ms": 67.755,
+          "cumulative_ms": 100.902
+        },
+        {
+          "function": "flow.py:58:_box_sum_3x3",
+          "calls": 1200,
+          "self_ms": 37.8,
+          "cumulative_ms": 169.502
+        },
+        {
+          "function": "flow.py:90:_compute_lk_flow",
+          "calls": 120,
+          "self_ms": 29.234,
+          "cumulative_ms": 249.973
+        },
+        {
+          "function": "_stride_tricks_impl.py:373:_broadcast_to",
+          "calls": 1440,
+          "self_ms": 25.924,
+          "cumulative_ms": 32.696
+        },
+        {
+          "function": "flow.py:68:_bilinear_sample",
+          "calls": 360,
+          "self_ms": 24.21,
+          "cumulative_ms": 32.424
+        },
+        {
+          "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+          "calls": 4150,
+          "self_ms": 22.577,
+          "cumulative_ms": 22.577
+        },
+        {
+          "function": "_arraypad_impl.py:546:pad",
+          "calls": 1200,
+          "self_ms": 21.57,
+          "cumulative_ms": 131.336
+        },
+        {
+          "function": "world.py:53:ray_sensors",
+          "calls": 240,
+          "self_ms": 17.598,
+          "cumulative_ms": 21.208
+        },
+        {
+          "function": "_function_base_impl.py:1002:gradient",
+          "calls": 240,
+          "self_ms": 16.899,
+          "cumulative_ms": 25.076
+        },
+        {
+          "function": "snapshots.py:72:align_ommatidia_view",
+          "calls": 240,
+          "self_ms": 14.234,
+          "cumulative_ms": 22.251
+        },
+        {
+          "function": "_arraypad_impl.py:87:_pad_simple",
+          "calls": 1200,
+          "self_ms": 12.2,
+          "cumulative_ms": 17.631
+        },
+        {
+          "function": "rover.py:329:step",
+          "calls": 120,
+          "self_ms": 11.813,
+          "cumulative_ms": 619.224
+        }
+      ]
+    },
+    "explore_dashboard": {
+      "metrics": {
+        "median_tick_ms": 3.42665,
+        "p95_tick_ms": 5.932949999999999,
+        "ticks_per_second": 260.30459107884104,
+        "median_step_ms": 3.06215,
+        "median_state_and_json_ms": 0.37665,
+        "median_payload_bytes": 6070.5
+      },
+      "repetitions": [
+        {
+          "median_tick_ms": 3.7685,
+          "p95_tick_ms": 7.03839,
+          "ticks_per_second": 240.53909622245376,
+          "median_step_ms": 3.36645,
+          "median_state_and_json_ms": 0.3868,
+          "median_payload_bytes": 6070.5
+        },
+        {
+          "median_tick_ms": 3.42665,
+          "p95_tick_ms": 5.14965,
+          "ticks_per_second": 266.5286640472822,
+          "median_step_ms": 3.0176,
+          "median_state_and_json_ms": 0.37665,
+          "median_payload_bytes": 6070.5
+        },
+        {
+          "median_tick_ms": 3.38945,
+          "p95_tick_ms": 5.932949999999999,
+          "ticks_per_second": 260.30459107884104,
+          "median_step_ms": 3.06215,
+          "median_state_and_json_ms": 0.3389,
+          "median_payload_bytes": 6070.5
+        }
+      ],
+      "peak_traced_bytes": 106129,
+      "replay": {
+        "trajectory_sha256": "7929dceab6d0d14ed02690f3d5b5bd9ca079ad7012ea0b4b0af7aa5788c17a18",
+        "contact_ticks": 0,
+        "dashboard_sha256": "4685c949d7153681c8a5c8f59da7d65dbf58c7a0ee88bd410ac3b3f3ea49c1b6",
+        "forage_events": null
+      },
+      "profile_by_self_time": [
+        {
+          "function": "kenyon.py:80:encode_vector",
+          "calls": 360,
+          "self_ms": 49.988,
+          "cumulative_ms": 74.5
+        },
+        {
+          "function": "encoder.py:207:iterencode",
+          "calls": 120,
+          "self_ms": 38.311,
+          "cumulative_ms": 38.311
+        },
+        {
+          "function": "flow.py:58:_box_sum_3x3",
+          "calls": 1200,
+          "self_ms": 32.351,
+          "cumulative_ms": 136.139
+        },
+        {
+          "function": "flow.py:90:_compute_lk_flow",
+          "calls": 120,
+          "self_ms": 22.472,
+          "cumulative_ms": 199.356
+        },
+        {
+          "function": "flow.py:68:_bilinear_sample",
+          "calls": 360,
+          "self_ms": 20.738,
+          "cumulative_ms": 27.412
+        },
+        {
+          "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+          "calls": 4150,
+          "self_ms": 18.091,
+          "cumulative_ms": 18.091
+        },
+        {
+          "function": "_stride_tricks_impl.py:373:_broadcast_to",
+          "calls": 1440,
+          "self_ms": 17.393,
+          "cumulative_ms": 23.088
+        },
+        {
+          "function": "_arraypad_impl.py:546:pad",
+          "calls": 1200,
+          "self_ms": 17.198,
+          "cumulative_ms": 103.489
+        },
+        {
+          "function": "world.py:53:ray_sensors",
+          "calls": 240,
+          "self_ms": 14.84,
+          "cumulative_ms": 18.16
+        },
+        {
+          "function": "_function_base_impl.py:1002:gradient",
+          "calls": 240,
+          "self_ms": 12.395,
+          "cumulative_ms": 17.769
+        },
+        {
+          "function": "_methods.py:115:_mean",
+          "calls": 1595,
+          "self_ms": 9.779,
+          "cumulative_ms": 24.758
+        },
+        {
+          "function": "snapshots.py:72:align_ommatidia_view",
+          "calls": 240,
+          "self_ms": 9.558,
+          "cumulative_ms": 15.926
+        }
+      ]
+    },
+    "forage_learning_dashboard": {
+      "metrics": {
+        "median_tick_ms": 1.4975,
+        "p95_tick_ms": 2.244885,
+        "ticks_per_second": 530.5656670072603,
+        "median_step_ms": 1.0869,
+        "median_state_and_json_ms": 0.4034,
+        "median_payload_bytes": 7051.0
+      },
+      "repetitions": [
+        {
+          "median_tick_ms": 1.4975,
+          "p95_tick_ms": 2.760525,
+          "ticks_per_second": 457.3918525551624,
+          "median_step_ms": 1.098,
+          "median_state_and_json_ms": 0.4034,
+          "median_payload_bytes": 7051.0
+        },
+        {
+          "median_tick_ms": 1.2457,
+          "p95_tick_ms": 2.244885,
+          "ticks_per_second": 602.9414498631575,
+          "median_step_ms": 0.88365,
+          "median_state_and_json_ms": 0.3872,
+          "median_payload_bytes": 7051.0
+        },
+        {
+          "median_tick_ms": 1.6023,
+          "p95_tick_ms": 2.22597,
+          "ticks_per_second": 530.5656670072603,
+          "median_step_ms": 1.0869,
+          "median_state_and_json_ms": 0.47905,
+          "median_payload_bytes": 7051.0
+        }
+      ],
+      "peak_traced_bytes": 2152004,
+      "replay": {
+        "trajectory_sha256": "6a299e2449afd8b64eeea3ee96e62fdf5edf5f33bc2b109ea909e280160f61c2",
+        "contact_ticks": 0,
+        "dashboard_sha256": "ff036b664c51ca704488c44c7c738d7cc337ea9620d2c9b59b9f3263a4b8cfe2",
+        "forage_events": [
+          {
+            "cycle": 1,
+            "event": "Food collected"
+          },
+          {
+            "cycle": 1,
+            "event": "Returned home"
+          }
+        ]
+      },
+      "profile_by_self_time": [
+        {
+          "function": "kenyon.py:80:encode_vector",
+          "calls": 360,
+          "self_ms": 52.546,
+          "cumulative_ms": 83.409
+        },
+        {
+          "function": "encoder.py:207:iterencode",
+          "calls": 120,
+          "self_ms": 36.964,
+          "cumulative_ms": 36.964
+        },
+        {
+          "function": "kenyon.py:58:_build_sparse_projection",
+          "calls": 1,
+          "self_ms": 23.987,
+          "cumulative_ms": 48.406
+        },
+        {
+          "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+          "calls": 4160,
+          "self_ms": 18.635,
+          "cumulative_ms": 18.635
+        },
+        {
+          "function": "mbon.py:142:weight_stats",
+          "calls": 240,
+          "self_ms": 12.007,
+          "cumulative_ms": 39.038
+        },
+        {
+          "function": "~:0:<method 'argpartition' of 'numpy.ndarray' objects>",
+          "calls": 360,
+          "self_ms": 7.748,
+          "cumulative_ms": 7.748
+        },
+        {
+          "function": "fromnumeric.py:66:_wrapreduction",
+          "calls": 2600,
+          "self_ms": 7.407,
+          "cumulative_ms": 20.158
+        },
+        {
+          "function": "world.py:53:ray_sensors",
+          "calls": 120,
+          "self_ms": 7.355,
+          "cumulative_ms": 9.834
+        },
+        {
+          "function": "cx.py:118:decode",
+          "calls": 361,
+          "self_ms": 6.506,
+          "cumulative_ms": 8.923
+        },
+        {
+          "function": "world.py:87:render_eye_frame",
+          "calls": 120,
+          "self_ms": 6.458,
+          "cumulative_ms": 28.666
+        },
+        {
+          "function": "recurring_mission.py:94:step",
+          "calls": 120,
+          "self_ms": 6.369,
+          "cumulative_ms": 211.557
+        },
+        {
+          "function": "numeric.py:323:full",
+          "calls": 2002,
+          "self_ms": 6.281,
+          "cumulative_ms": 7.682
+        }
+      ]
+    },
+    "forage_frozen_dashboard": {
+      "metrics": {
+        "median_tick_ms": 1.3794,
+        "p95_tick_ms": 2.1975399999999996,
+        "ticks_per_second": 592.7401190222159,
+        "median_step_ms": 0.97915,
+        "median_state_and_json_ms": 0.38315,
+        "median_payload_bytes": 7052.0
+      },
+      "repetitions": [
+        {
+          "median_tick_ms": 1.5273,
+          "p95_tick_ms": 3.59044,
+          "ticks_per_second": 529.30496964436,
+          "median_step_ms": 1.07765,
+          "median_state_and_json_ms": 0.4169,
+          "median_payload_bytes": 7052.0
+        },
+        {
+          "median_tick_ms": 1.35005,
+          "p95_tick_ms": 2.1975399999999996,
+          "ticks_per_second": 593.5481318072551,
+          "median_step_ms": 0.96495,
+          "median_state_and_json_ms": 0.3774,
+          "median_payload_bytes": 7052.0
+        },
+        {
+          "median_tick_ms": 1.3794,
+          "p95_tick_ms": 2.0522049999999994,
+          "ticks_per_second": 592.7401190222159,
+          "median_step_ms": 0.97915,
+          "median_state_and_json_ms": 0.38315,
+          "median_payload_bytes": 7052.0
+        }
+      ],
+      "peak_traced_bytes": 2151308,
+      "replay": {
+        "trajectory_sha256": "8b9e08afd9eca02799ab8d507a0b1e53277d46d64ec8bfd7d178cf2cd1218c65",
+        "contact_ticks": 0,
+        "dashboard_sha256": "89d72d7045d890841060404bb4e54b64ab3965b201c622b54ee5ccbfc409fde6",
+        "forage_events": [
+          {
+            "cycle": 1,
+            "event": "Food collected"
+          },
+          {
+            "cycle": 1,
+            "event": "Returned home"
+          }
+        ]
+      },
+      "profile_by_self_time": [
+        {
+          "function": "kenyon.py:80:encode_vector",
+          "calls": 360,
+          "self_ms": 70.906,
+          "cumulative_ms": 104.569
+        },
+        {
+          "function": "encoder.py:207:iterencode",
+          "calls": 120,
+          "self_ms": 43.285,
+          "cumulative_ms": 43.285
+        },
+        {
+          "function": "~:0:<method 'reduce' of 'numpy.ufunc' objects>",
+          "calls": 4160,
+          "self_ms": 21.683,
+          "cumulative_ms": 21.683
+        },
+        {
+          "function": "mbon.py:142:weight_stats",
+          "calls": 240,
+          "self_ms": 13.439,
+          "cumulative_ms": 54.58
+        },
+        {
+          "function": "kenyon.py:58:_build_sparse_projection",
+          "calls": 1,
+          "self_ms": 13.295,
+          "cumulative_ms": 29.713
+        },
+        {
+          "function": "cx.py:118:decode",
+          "calls": 361,
+          "self_ms": 11.546,
+          "cumulative_ms": 15.632
+        },
+        {
+          "function": "recurring_mission.py:94:step",
+          "calls": 120,
+          "self_ms": 9.228,
+          "cumulative_ms": 278.815
+        },
+        {
+          "function": "~:0:<method 'argpartition' of 'numpy.ndarray' objects>",
+          "calls": 360,
+          "self_ms": 9.061,
+          "cumulative_ms": 9.061
+        },
+        {
+          "function": "_methods.py:115:_mean",
+          "calls": 960,
+          "self_ms": 9.046,
+          "cumulative_ms": 28.434
+        },
+        {
+          "function": "_linalg.py:2599:norm",
+          "calls": 1200,
+          "self_ms": 9.019,
+          "cumulative_ms": 15.89
+        },
+        {
+          "function": "world.py:53:ray_sensors",
+          "calls": 120,
+          "self_ms": 8.692,
+          "cumulative_ms": 11.584
+        },
+        {
+          "function": "function_base.py:27:linspace",
+          "calls": 242,
+          "self_ms": 7.634,
+          "cumulative_ms": 13.588
+        }
+      ]
+    }
+  }
+}

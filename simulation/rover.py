@@ -132,7 +132,7 @@ class Rover:
         self.visual_familiarity = VisualFamiliarityController(
             FamiliarityConfig(reset_threshold=0.94, route_threshold=0.70, reset_match_margin=0.03)
         )
-        self.kc_layer = KenyonCellLayer()
+        self.kc_layer = KenyonCellLayer(cache_repeated_inputs=True)
         self.mbon = MBONReadout()
         self.dopamine = DopamineModulator()
         self.t_ms = 0
