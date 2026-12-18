@@ -51,3 +51,5 @@ All 53 repository tests pass (`python -m pytest -v`), including 22 dedicated per
 ## Local E3 baseline
 
 Run python -B -m evaluation.experiments.looming_ablation to reproduce the [zero-impairment results](../results/e3_local/e3_local.md). Both arms use the existing rover motion controller and governor. No collisions or looming command overrides occurred across 120 trials. Median clearance was identical between arms for each obstacle scenario. The current scenarios did not exercise the looming override and cannot establish its effect on collision risk. The camera and link impairment comparison remains deferred.
+
+Run `python -B -m evaluation.experiments.looming_ablation --controlled` to reproduce the [controlled approach follow-up](../results/e3_controlled/e3_local.md). In 20 paired head-on trials with the range governor active, the visual reflex stopped 11 enabled runs before the range override. The median paired increase in body clearance was 0.105 m (IQR 0.437 m). Neither arm collided before the first intervention. This measures earlier stopping in a simulated approach. Post-turn collision risk and link impairment remain unmeasured.
