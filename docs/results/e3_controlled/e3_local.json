@@ -1,0 +1,722 @@
+[
+  {
+    "scenario": "head_on",
+    "seed": 100,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.18106944548309867,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 100,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.18106944548309867,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 101,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.2088711015928837,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 101,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.2088711015928837,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 102,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.1751929683173244,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 102,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6650553036962642,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 103,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.20766294977431798,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 103,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.20766294977431798,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 104,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.18723572483871603,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 104,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.18723572483871603,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 105,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.1918430778304141,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 105,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.1918430778304141,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 106,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.20654846180466402,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 106,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.3464283372179833,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 107,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.196442317130812,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 107,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6161917592466849,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 108,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.16374113723850892,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 108,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6535578941378197,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 109,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.2075494065431402,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 109,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.2075494065431402,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 110,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.2015590412064895,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 110,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.2015590412064895,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 111,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.18736252748296667,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 111,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6070990980673353,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 112,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.16963485877315937,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 112,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6596151719937978,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 113,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.21148328115606074,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 113,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.21148328115606074,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 114,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.2143207302682537,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 114,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6342897581470208,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 115,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.2016345111848638,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 115,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.2715875784140352,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 116,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.17039003303953132,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 116,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.660316861166114,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 117,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.21146240588639814,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 117,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.631451119778821,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 118,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.16526229810797477,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 118,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.6550180563121684,
+    "range_interventions": 0,
+    "looming_interventions": 1
+  },
+  {
+    "scenario": "head_on",
+    "seed": 119,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": 0.20824793809759728,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "head_on",
+    "seed": 119,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": 0.20824793809759728,
+    "range_interventions": 1,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 100,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 100,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 101,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 101,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 102,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 102,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 103,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 103,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 104,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 104,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 105,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 105,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 106,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 106,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 107,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 107,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 108,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 108,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 109,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 109,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 110,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 110,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 111,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 111,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 112,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 112,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 113,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 113,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 114,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 114,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 115,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 115,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 116,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 116,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 117,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 117,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 118,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 118,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 119,
+    "looming_enabled": false,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  },
+  {
+    "scenario": "empty",
+    "seed": 119,
+    "looming_enabled": true,
+    "collided": false,
+    "min_clearance_m": null,
+    "range_interventions": 0,
+    "looming_interventions": 0
+  }
+]

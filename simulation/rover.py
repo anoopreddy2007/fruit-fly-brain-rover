@@ -326,6 +326,15 @@ class Rover:
         self.escape_mode = False
         return None, MotionCommand(0.0, 0.0)
 
+    def _observe_looming(self, world):
+        eye_frame = world.render_eye_frame(self.x, self.y, self.heading)
+        omm_frame = self.ommatidia.encode(eye_frame, t_ms=self.t_ms)
+        # Frame timestamps account for elapsed time across dropped frames.
+        flow_est = self.optic_flow.update(omm_frame)
+        looming_adv = self.looming_reflex.step(flow_est, omm_frame)
+        self._looming_advisory = looming_adv if self.looming_reflex_enabled else None
+        return omm_frame, flow_est, looming_adv
+
     def step(self, world, dt=0.1):
         if dt <= 0:
             raise ValueError("dt must be positive")
@@ -346,13 +355,7 @@ class Rover:
         obstacle_distance = front_dist
 
         # Run full neural perception + learning pipeline on compound-eye view
-        eye_frame = world.render_eye_frame(self.x, self.y, self.heading)
-        omm_frame = self.ommatidia.encode(eye_frame, t_ms=self.t_ms)
-        # Frame timestamps account for elapsed time across dropped frames.
-        flow_est = self.optic_flow.update(omm_frame)
-        looming_adv = self.looming_reflex.step(flow_est, omm_frame)
-        if self.looming_reflex_enabled:
-            self._looming_advisory = looming_adv
+        omm_frame, flow_est, looming_adv = self._observe_looming(world)
 
         visual_reset_applied = False
         familiarity_turn = 0.0
