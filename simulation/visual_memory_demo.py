@@ -17,9 +17,9 @@ HOME_SUCCESS_M = 0.25
 
 
 class VisualMemoryTrial:
-    def __init__(self, *, enable_reset_on_return: bool):
+    def __init__(self, *, enable_reset_on_return: bool, seed: int = SEED):
         self.rover = Rover(
-            seed=SEED, gyro_bias=GYRO_BIAS,
+            seed=seed, gyro_bias=GYRO_BIAS,
             gyro_noise_std=GYRO_NOISE_STD, speed_noise_std=SPEED_NOISE_STD,
         )
         self.enable_reset_on_return = enable_reset_on_return
@@ -76,10 +76,11 @@ class VisualMemoryTrial:
 
 
 class VisualMemoryDemo:
-    def __init__(self, world: World):
+    def __init__(self, world: World, *, seed: int = SEED):
         self.world = world
-        self.reset_off = VisualMemoryTrial(enable_reset_on_return=False)
-        self.reset_on = VisualMemoryTrial(enable_reset_on_return=True)
+        self.seed = seed
+        self.reset_off = VisualMemoryTrial(enable_reset_on_return=False, seed=seed)
+        self.reset_on = VisualMemoryTrial(enable_reset_on_return=True, seed=seed)
 
     @property
     def complete(self):
@@ -94,7 +95,7 @@ class VisualMemoryDemo:
 
     def state(self):
         return {
-            "seed": SEED,
+            "seed": self.seed,
             "gyro_bias": GYRO_BIAS,
             "gyro_noise_std": GYRO_NOISE_STD,
             "speed_noise_std": SPEED_NOISE_STD,

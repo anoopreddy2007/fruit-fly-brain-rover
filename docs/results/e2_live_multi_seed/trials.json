@@ -1,0 +1,322 @@
+[
+  {
+    "seed": 200,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 200,
+    "reset_enabled": true,
+    "final_home_error_m": 0.7281946956565765,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 4
+  },
+  {
+    "seed": 201,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 201,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2815727050911183,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 202,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 202,
+    "reset_enabled": true,
+    "final_home_error_m": 0.27814852316793215,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 203,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 203,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2815727050911183,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 204,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 204,
+    "reset_enabled": true,
+    "final_home_error_m": 0.27814852316793215,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 205,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 205,
+    "reset_enabled": true,
+    "final_home_error_m": 0.27814852316793215,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 206,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 206,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2798166966736601,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 207,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 207,
+    "reset_enabled": true,
+    "final_home_error_m": 0.28341491577793515,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 208,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 208,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2798166966736601,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 209,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 209,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2798166966736601,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 210,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 210,
+    "reset_enabled": true,
+    "final_home_error_m": 0.28341491577793515,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 211,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 211,
+    "reset_enabled": true,
+    "final_home_error_m": 0.6952020072450689,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 4
+  },
+  {
+    "seed": 212,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 212,
+    "reset_enabled": true,
+    "final_home_error_m": 0.7281946956565765,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 4
+  },
+  {
+    "seed": 213,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 213,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2815727050911183,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 214,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 214,
+    "reset_enabled": true,
+    "final_home_error_m": 0.27814852316793215,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 215,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 215,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2798166966736601,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 216,
+    "reset_enabled": false,
+    "final_home_error_m": 0.06677084894308413,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 216,
+    "reset_enabled": true,
+    "final_home_error_m": 0.27508198868905803,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 217,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 217,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2815727050911183,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 218,
+    "reset_enabled": false,
+    "final_home_error_m": 0.07189605130314182,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 218,
+    "reset_enabled": true,
+    "final_home_error_m": 0.2798166966736601,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  },
+  {
+    "seed": 219,
+    "reset_enabled": false,
+    "final_home_error_m": 0.0770373924500384,
+    "success_within_025m": true,
+    "outcome": "Estimated home reached",
+    "resets": 0
+  },
+  {
+    "seed": 219,
+    "reset_enabled": true,
+    "final_home_error_m": 0.28341491577793515,
+    "success_within_025m": false,
+    "outcome": "Estimated home reached",
+    "resets": 3
+  }
+]

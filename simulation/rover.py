@@ -369,6 +369,7 @@ class Rover:
             visual_reset_applied = apply_cx_visual_reset(self.cx, familiarity, apply_heading=False)
             if visual_reset_applied:
                 distance_before_reset = self._estimated_distance_home()
+                position_before_reset = self._belief_position()
                 self.cx_output = self.cx.decode()
                 apply_cpu4_reset(self.home_vector, familiarity)
                 self.last_position = self._belief_position()
@@ -378,6 +379,8 @@ class Rover:
                     "similarity": familiarity.best_familiarity,
                     "before_m": distance_before_reset,
                     "after_m": distance_home,
+                    "position_before": position_before_reset,
+                    "position_after": self.last_position,
                 }
 
         snap_match = self.snapshot_graph.step(
