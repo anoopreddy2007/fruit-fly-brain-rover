@@ -13,6 +13,14 @@ from simulation.recurring_mission import (
     build_forage_layout,
 )
 from simulation.rover import Rover
+from simulation.visual_memory_demo import (
+    GYRO_BIAS as E2_GYRO_BIAS,
+    GYRO_NOISE_STD as E2_GYRO_NOISE_STD,
+    OUTBOUND_TICKS as E2_OUTBOUND_TICKS,
+    SEED as E2_SEED,
+    SPEED_NOISE_STD as E2_SPEED_NOISE_STD,
+    VisualMemoryDemo,
+)
 from simulation.world import World
 
 PRESETS = {
@@ -110,12 +118,18 @@ class SimulationSession:
         visual_reset_enabled: bool = False,
         optomotor_enabled: bool = False,
         forage_learning: bool | None = None,
+        visual_memory_demo: bool = False,
     ):
         with self.lock:
             obs = [tuple(o) for o in (obstacles if obstacles is not None else [])]
             self.forage = None
+            self.e2 = None
             self.forage_events = []
-            if forage_learning is None:
+            if visual_memory_demo:
+                self.world = World([tuple(obstacle) for obstacle in PRESETS["corridor"]["obstacles"]])
+                self.e2 = VisualMemoryDemo(self.world)
+                self.rover = self.e2.reset_on.rover
+            elif forage_learning is None:
                 self.world = World(obstacles=obs)
                 self.rover = Rover(
                     use_ground_truth=bool(use_ground_truth),
@@ -154,6 +168,14 @@ class SimulationSession:
                 "optomotor_enabled": bool(optomotor_enabled),
                 "forage_learning": forage_learning,
             }
+            if self.e2 is not None:
+                self.config.update(
+                    seed=E2_SEED, gyro_bias=E2_GYRO_BIAS,
+                    gyro_noise_std=E2_GYRO_NOISE_STD, speed_noise_std=E2_SPEED_NOISE_STD,
+                    auto_return_step=E2_OUTBOUND_TICKS, use_ground_truth=False,
+                    looming_reflex_enabled=False, optomotor_enabled=False,
+                    visual_reset_enabled=False,
+                )
 
     def _start_forage_cycle(self, cycle):
         self.forage.start_cycle(cycle)
@@ -198,6 +220,15 @@ class SimulationSession:
     def step(self, count: int = 1, dt: float = 0.1):
         with self.lock:
             for _ in range(max(1, min(count, 200))):
+                if self.e2 is not None:
+                    if not self.e2.step():
+                        break
+                    self.step_count += 1
+                    visible = self.e2.reset_on
+                    self.last_obstacle = visible.last_obstacle
+                    self.last_speed = visible.last_speed
+                    self.last_turn_rate = visible.last_turn_rate
+                    continue
                 if self.forage is not None:
                     if not self._step_forage(dt):
                         break
@@ -227,7 +258,7 @@ class SimulationSession:
 
     def trigger_return_home(self):
         with self.lock:
-            if self.forage is None and self.rover.mode != "RETURN_HOME":
+            if self.forage is None and self.e2 is None and self.rover.mode != "RETURN_HOME":
                 self.rover.return_home()
                 pt = [self.rover.x, self.rover.y]
                 self.return_start = pt
@@ -235,12 +266,12 @@ class SimulationSession:
 
     def add_obstacle(self, x: float, y: float, radius: float = 0.4):
         with self.lock:
-            if self.forage is None:
+            if self.forage is None and self.e2 is None:
                 self.world.obstacles.append((float(x), float(y), float(radius)))
 
     def add_obstacle_behind(self, distance: float = 1.2, radius: float = 0.55):
         with self.lock:
-            if self.forage is not None:
+            if self.forage is not None or self.e2 is not None:
                 return
             bx = self.rover.x - distance * math.cos(self.rover.heading)
             by = self.rover.y - distance * math.sin(self.rover.heading)
@@ -248,7 +279,7 @@ class SimulationSession:
 
     def remove_obstacle(self, index: int):
         with self.lock:
-            if self.forage is None and 0 <= index < len(self.world.obstacles):
+            if self.forage is None and self.e2 is None and 0 <= index < len(self.world.obstacles):
                 self.world.obstacles.pop(index)
 
     def state(self) -> dict:
@@ -286,6 +317,7 @@ class SimulationSession:
                 "step": self.step_count,
                 "mode": mode,
                 "forage": forage_state,
+                **({"e2": self.e2.state()} if self.e2 is not None else {}),
                 "avoiding": self.rover.avoiding_obstacle,
                 "recovering": self.rover.recovering,
                 "homing_detour": self.rover.homing_detour,
@@ -475,6 +507,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
     #compoundEye { display: block; image-rendering: pixelated; cursor: default; border-radius: 4px; }
     #forageEvents { margin: 8px 0 0; padding-left: 18px; font-size: 12px; }
+    #e2Summary, #e2LastReset { color: var(--muted); font-size: 12px; }
+    #arenaLegend[hidden], #presetField[hidden], #autoReturnField[hidden] { display: none; }
     button:disabled, input:disabled, select:disabled { opacity: 0.5; cursor: default; }
   </style>
 </head>
@@ -494,7 +528,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <canvas id="arena"></canvas>
     <div class="hint">
       <span id="arenaHint">Left-click arena to add an obstacle · Right-click an obstacle to remove it</span>
-      <span class="legend">
+      <span class="legend" id="arenaLegend">
         <span><i class="dot" style="background:#38bdf8"></i>Explore</span>
         <span><i class="dot" style="background:#f59e0b"></i>Return Home</span>
         <span><i class="dot" style="background:#34d399"></i>Home (0,0)</span>
@@ -544,11 +578,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <label for="selMission">Simulation mode</label>
         <select id="selMission">
           <option value="explore">Free exploration</option>
+          <option value="e2">Visual memory comparison (E2)</option>
           <option value="learning">Recurring forage · Learning</option>
           <option value="frozen">Recurring forage · Frozen weights</option>
         </select>
       </div>
-      <div class="field">
+      <div class="field" id="presetField">
         <label>Preset Arena</label>
         <select id="selPreset">
           <option value="default">Rich Obstacle Field (Default)</option>
@@ -566,7 +601,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <label><span>Speed (steps/sec)</span><span id="lblFps">20</span></label>
         <input id="rngFps" type="range" min="1" max="60" value="20" />
       </div>
-      <div class="field">
+      <div class="field" id="autoReturnField">
         <label><span>Auto Return-Home Step (0 = manual only)</span></label>
         <input id="numAutoReturn" type="number" min="0" max="5000" step="10" value="0" />
       </div>
@@ -585,7 +620,20 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <ol id="forageEvents" aria-label="Food and home events"></ol>
     </div>
 
-    <div class="card">
+    <div class="card" id="e2Panel" hidden>
+      <h3>Visual Memory Comparison</h3>
+      <p id="e2Summary"></p>
+      <div class="kv">
+        <span class="k"><i class="dot" style="background:#f59e0b"></i>Reset off</span><span class="v" id="e2OffStatus"></span>
+        <span class="k">Final home error</span><span class="v" id="e2OffError"></span>
+        <span class="k"><i class="dot" style="background:#22d3ee"></i>Reset on</span><span class="v" id="e2OnStatus"></span>
+        <span class="k">Final home error</span><span class="v" id="e2OnError"></span>
+        <span class="k">Visual resets (off / on)</span><span class="v" id="e2ResetCount"></span>
+      </div>
+      <p id="e2LastReset"></p>
+    </div>
+
+    <div class="card" id="brainSettings">
       <h3>Brain &amp; Sensor Noise</h3>
       <div class="row-check">
         <input id="chkGT" type="checkbox" />
@@ -827,8 +875,23 @@ HTML_PAGE = r"""<!DOCTYPE html>
       }
 
       // Trails
-      drawTrail(state.explore_trail, "#38bdf8");
-      drawTrail(state.return_trail, "#f59e0b");
+      if (state.e2) {
+        drawTrail(state.e2.outbound_trail, "#94a3b8");
+        drawTrail(state.e2.off.return_trail, "#f59e0b");
+        drawTrail(state.e2.on.return_trail, "#22d3ee");
+        const reset = state.e2.on.last_reset;
+        if (reset) {
+          const [rx, ry] = worldToScreen(...reset.position);
+          ctx.beginPath();
+          ctx.arc(rx, ry, 6, 0, 2 * Math.PI);
+          ctx.strokeStyle = "#22d3ee";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      } else {
+        drawTrail(state.explore_trail, "#38bdf8");
+        drawTrail(state.return_trail, "#f59e0b");
+      }
 
       // Return start marker
       if (state.return_start) {
@@ -840,7 +903,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       // Estimated pose (brain belief) & True pose
       const ep = state.est_pose;
       drawRover(ep.x, ep.y, ep.heading, "#a78bfa", true);
-      drawRover(tp.x, tp.y, tp.heading, state.mode === "RETURN_HOME" ? "#f59e0b" : "#38bdf8", false);
+      if (state.e2) {
+        const off = state.e2.off.pose;
+        drawRover(off.x, off.y, off.heading, "#f59e0b");
+        drawRover(tp.x, tp.y, tp.heading, "#22d3ee");
+      } else {
+        drawRover(tp.x, tp.y, tp.heading, state.mode === "RETURN_HOME" ? "#f59e0b" : "#38bdf8", false);
+      }
 
       // Update telemetry
       document.getElementById("tStep").textContent = state.step;
@@ -879,26 +948,39 @@ HTML_PAGE = r"""<!DOCTYPE html>
       if (state.forage) {
         for (const id of ["bPfl", "bFlow", "bSnap"]) document.getElementById(id).textContent = "—";
       }
+      renderMissionControls();
       renderForage();
+      renderVisualMemory();
+    }
+
+    function renderMissionControls() {
+      const {forage, e2} = state;
+      for (const id of ["arenaLegend", "presetField", "autoReturnField", "brainSettings"]) {
+        document.getElementById(id).hidden = Boolean(e2);
+      }
+      document.getElementById("arenaHint").textContent = e2
+        ? "E2 corridor · Amber: reset off · Cyan: reset on · Ring: last visual reset"
+        : forage
+        ? "Seeded E4 arena · Food and home events are logged in the sidebar"
+        : "Left-click arena to add an obstacle · Right-click an obstacle to remove it";
+      for (const id of ["selPreset", "numAutoReturn", "btnReturn", "btnBlockBehind",
+        "chkGT", "chkLoomingReflex", "chkVisualReset", "chkOptomotor",
+        "rngBias", "rngGNoise", "rngSNoise"]) {
+        document.getElementById(id).disabled = Boolean(forage || e2);
+      }
+      document.getElementById("numSeed").disabled = Boolean(e2);
+      const complete = Boolean(forage?.complete || e2?.complete);
+      for (const id of ["btnPlay", "btnStep", "btnStep10"]) {
+        document.getElementById(id).disabled = complete;
+      }
+      if (complete) pause();
     }
 
     function renderForage() {
       const forage = state.forage;
       document.getElementById("foragePanel").hidden = !forage;
       document.getElementById("foodLegend").hidden = !forage;
-      document.getElementById("arenaHint").textContent = forage
-        ? "Seeded E4 arena · Food and home events are logged in the sidebar"
-        : "Left-click arena to add an obstacle · Right-click an obstacle to remove it";
-      for (const id of ["selPreset", "numAutoReturn", "btnReturn", "btnBlockBehind",
-        "chkGT", "chkLoomingReflex", "chkVisualReset", "chkOptomotor",
-        "rngBias", "rngGNoise", "rngSNoise"]) {
-        document.getElementById(id).disabled = Boolean(forage);
-      }
-      for (const id of ["btnPlay", "btnStep", "btnStep10"]) {
-        document.getElementById(id).disabled = Boolean(forage?.complete);
-      }
       if (!forage) return;
-      if (forage.complete) pause();
       document.getElementById("fCondition").textContent = state.config.forage_learning ? "Learning" : "Frozen weights";
       document.getElementById("fCycle").textContent = `${forage.cycle}/${forage.cycles} · ${state.config.seed}`;
       document.getElementById("fProgress").textContent = forage.complete
@@ -918,6 +1000,26 @@ HTML_PAGE = r"""<!DOCTYPE html>
         eyeContext.fillStyle = `rgb(${gray}, ${gray}, ${gray})`;
         eyeContext.fillRect(x, y, 1, 1);
       }));
+    }
+
+    function renderVisualMemory() {
+      const e2 = state.e2;
+      document.getElementById("e2Panel").hidden = !e2;
+      if (!e2) return;
+      document.getElementById("e2Summary").textContent =
+        `Corridor · Seed ${e2.seed} · Gyro bias ${e2.gyro_bias} rad/s · Gyro noise σ ${e2.gyro_noise_std} rad/s · Speed noise σ ${e2.speed_noise_std} m/s`;
+      for (const [label, run] of [["Off", e2.off], ["On", e2.on]]) {
+        document.getElementById(`e2${label}Status`).textContent = run.status;
+        const distance = run.home_error_m;
+        document.getElementById(`e2${label}Error`).textContent = distance === null
+          ? "Pending"
+          : `${distance.toFixed(3)} m · ${run.within_home_tolerance ? "within" : "outside"} ${e2.home_tolerance_m.toFixed(2)} m`;
+      }
+      document.getElementById("e2ResetCount").textContent = `${e2.off.reset_count} / ${e2.on.reset_count}`;
+      const reset = e2.on.last_reset;
+      document.getElementById("e2LastReset").textContent = reset
+        ? `Tick ${reset.tick} · Snapshot ${reset.snapshot_id} (${Math.round(100 * reset.similarity)}% match) · Estimated home distance ${reset.before_m.toFixed(3)} → ${reset.after_m.toFixed(3)} m`
+        : "No visual reset yet";
     }
 
     function pause() {
@@ -957,8 +1059,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       pause();
       const missionMode = document.getElementById("selMission").value;
       const seedInput = document.getElementById("numSeed");
-      const seed = Number(seedInput.value);
-      if (!Number.isSafeInteger(seed) || (missionMode !== "explore" && seed < 0)) {
+      const seed = missionMode === "e2" ? undefined : Number(seedInput.value);
+      if (seed !== undefined && (!Number.isSafeInteger(seed) || (missionMode !== "explore" && seed < 0))) {
         seedInput.setCustomValidity("Enter a whole number (zero or higher for recurring forage).");
         seedInput.reportValidity();
         seedInput.setCustomValidity("");
@@ -973,7 +1075,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
         looming_reflex_enabled: document.getElementById("chkLoomingReflex").checked,
         visual_reset_enabled: document.getElementById("chkVisualReset").checked,
         optomotor_enabled: document.getElementById("chkOptomotor").checked,
-        forage_learning: missionMode === "explore" ? null : missionMode === "learning",
+        forage_learning: ["learning", "frozen"].includes(missionMode) ? missionMode === "learning" : null,
+        visual_memory_demo: missionMode === "e2",
         gyro_bias: Number(document.getElementById("rngBias").value),
         gyro_noise_std: Number(document.getElementById("rngGNoise").value),
         speed_noise_std: Number(document.getElementById("rngSNoise").value),
@@ -997,7 +1100,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
     };
 
     canvas.addEventListener("click", (e) => {
-      if (state?.forage) return;
+      if (state?.forage || state?.e2) return;
       const rect = canvas.getBoundingClientRect();
       const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
       api("/api/obstacle/add", { x: wx, y: wy, radius: 0.4 });
@@ -1005,7 +1108,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
     canvas.addEventListener("contextmenu", (e) => {
       e.preventDefault();
-      if (state?.forage) return;
+      if (state?.forage || state?.e2) return;
       if (!state) return;
       const rect = canvas.getBoundingClientRect();
       const [wx, wy] = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
@@ -1027,8 +1130,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     api("/api/state").then(() => {
       if (!state) return;
       const learning = state.config.forage_learning;
-      document.getElementById("selMission").value = learning === null
-        ? "explore" : learning ? "learning" : "frozen";
+      document.getElementById("selMission").value = state.e2
+        ? "e2" : learning === null ? "explore" : learning ? "learning" : "frozen";
       document.getElementById("numSeed").value = state.config.seed;
     });
   </script>
@@ -1085,7 +1188,11 @@ class SimulatorHandler(BaseHTTPRequestHandler):
             SESSION.remove_obstacle(int(data.get("index", -1)))
         elif self.path == "/api/reset":
             forage_learning = data.get("forage_learning")
+            visual_memory_demo = data.get("visual_memory_demo", False)
             seed = data.get("seed", 42)
+            if not isinstance(visual_memory_demo, bool) or (visual_memory_demo and forage_learning is not None):
+                self._send_json({"error": "Select one simulation mode."}, status=400)
+                return
             if forage_learning is not None and (
                 not isinstance(forage_learning, bool) or type(seed) is not int or seed < 0
             ):
@@ -1111,6 +1218,7 @@ class SimulatorHandler(BaseHTTPRequestHandler):
                 visual_reset_enabled=data.get("visual_reset_enabled", False),
                 optomotor_enabled=data.get("optomotor_enabled", False),
                 forage_learning=forage_learning,
+                visual_memory_demo=visual_memory_demo,
             )
         else:
             self._send_json({"error": "unknown endpoint"}, status=404)
