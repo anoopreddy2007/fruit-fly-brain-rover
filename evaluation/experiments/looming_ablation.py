@@ -72,6 +72,12 @@ def run_encounter(scenario, seed, enabled, *, ticks=100):
 
 def run_controlled_approach(scenario, seed, enabled, *, ticks=40):
     """Request forward motion until the normal governor overrides it or contact occurs."""
+    encounter, _, _ = _controlled_approach(scenario, seed, enabled, ticks=ticks)
+    return encounter
+
+
+def _controlled_approach(scenario, seed, enabled, *, ticks=40):
+    """Return the original approach metrics and the live simulation at handoff."""
     rng = random.Random(seed)
     distance = rng.uniform(1.7, 1.9)
     radius = rng.uniform(0.43, 0.47)
@@ -95,10 +101,11 @@ def run_controlled_approach(scenario, seed, enabled, *, ticks=40):
                 break
         if applied != requested:
             break
-    return Encounter(
+    encounter = Encounter(
         scenario, seed, enabled, min_clearance is not None and min_clearance <= 0, min_clearance,
         rover.range_interventions, rover.looming_interventions,
     )
+    return encounter, rover, world
 
 
 def run(out_dir, *, controlled=False):
