@@ -358,6 +358,7 @@ class Rover:
         omm_frame, flow_est, looming_adv = self._observe_looming(world)
 
         visual_reset_applied = False
+        visual_reset_event = None
         familiarity_turn = 0.0
         if self.visual_reset_enabled and not self.use_ground_truth:
             # Compare against memory before this observation can create a node.
@@ -367,10 +368,20 @@ class Rover:
             familiarity_turn = familiarity.route_turn_bias
             visual_reset_applied = apply_cx_visual_reset(self.cx, familiarity, apply_heading=False)
             if visual_reset_applied:
+                distance_before_reset = self._estimated_distance_home()
+                position_before_reset = self._belief_position()
                 self.cx_output = self.cx.decode()
                 apply_cpu4_reset(self.home_vector, familiarity)
                 self.last_position = self._belief_position()
                 distance_home = self._estimated_distance_home()
+                visual_reset_event = {
+                    "snapshot_id": familiarity.matched_node_id,
+                    "similarity": familiarity.best_familiarity,
+                    "before_m": distance_before_reset,
+                    "after_m": distance_home,
+                    "position_before": position_before_reset,
+                    "position_after": self.last_position,
+                }
 
         snap_match = self.snapshot_graph.step(
             omm_frame, belief_heading, self.cx_output.displacement_xy
@@ -412,6 +423,8 @@ class Rover:
             "snapshot_sim": round(snap_match.similarity, 3),
             "visual_reset_applied": visual_reset_applied,
         }
+        if visual_reset_event is not None:
+            self.brain_telemetry["visual_reset_event"] = visual_reset_event
         if self.mode == "RETURN_HOME" and distance_home <= self.home_radius:
             return self._stop_at_home()
 
