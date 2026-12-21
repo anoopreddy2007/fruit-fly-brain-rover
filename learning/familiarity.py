@@ -10,6 +10,7 @@ small candidate heading shifts (mental-rotation / Infomax-style familiarity scan
 """
 
 from dataclasses import dataclass
+import math
 from typing import Optional
 
 import numpy as np
@@ -38,6 +39,8 @@ class FamiliarityConfig:
     turn_gain: float = 1.5            # proportional gain from offset (rad) to [-1, 1]
     infomax_weight: float = 0.20      # weight of secondary neighborhood support in scan
     reset_match_margin: float = 0.0   # minimum separation from a different snapshot
+    reset_position_limit_m: float | None = None
+    reset_confirmation_frames: int = 1
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.reset_threshold <= 1.0:
@@ -52,6 +55,12 @@ class FamiliarityConfig:
             raise ValueError("scan_offsets_rad must be non-empty")
         if not 0.0 <= self.reset_match_margin <= 1.0:
             raise ValueError("reset_match_margin must be in [0.0, 1.0]")
+        if self.reset_position_limit_m is not None and (
+            not math.isfinite(self.reset_position_limit_m) or self.reset_position_limit_m <= 0.0
+        ):
+            raise ValueError("reset_position_limit_m must be finite and positive")
+        if self.reset_confirmation_frames < 1:
+            raise ValueError("reset_confirmation_frames must be at least one")
 
 
 @dataclass(frozen=True)
@@ -64,6 +73,7 @@ class VisualResetResult:
     reset_cpu4_vector: Optional[tuple[float, float]]
     estimated_heading_offset_rad: float
     route_turn_bias: float
+    reset_guard_reason: str | None = None
 
 
 class VisualFamiliarityController:
@@ -72,10 +82,38 @@ class VisualFamiliarityController:
     def __init__(self, config: Optional[FamiliarityConfig] = None) -> None:
         self.config = config or FamiliarityConfig()
         self._cooldown = 0
+        self._clear_confirmation()
 
     def reset(self) -> None:
         """Reset internal anti-oscillation cooldown."""
         self._cooldown = 0
+        self._clear_confirmation()
+
+    def _clear_confirmation(self) -> None:
+        self._pending_node = None
+        self._pending_timestamp = None
+        self._confirmations = 0
+
+    def _guard_reason(
+        self, node: SnapshotNode, current_cpu4: tuple[float, float], timestamp: int
+    ) -> str | None:
+        limit = self.config.reset_position_limit_m
+        if limit is not None and math.dist(node.cpu4_vector, current_cpu4) > limit:
+            self._clear_confirmation()
+            return "position_limit"
+        if self.config.reset_confirmation_frames == 1:
+            return None
+
+        if node.node_id != self._pending_node:
+            self._clear_confirmation()
+            self._pending_node = node.node_id
+        if self._pending_timestamp is None or timestamp > self._pending_timestamp:
+            self._pending_timestamp = timestamp
+            self._confirmations += 1
+        if self._confirmations < self.config.reset_confirmation_frames:
+            return "awaiting_confirmation"
+        self._clear_confirmation()
+        return None
 
     @staticmethod
     def _empty_result() -> VisualResetResult:
@@ -144,9 +182,11 @@ class VisualFamiliarityController:
             self._cooldown -= 1
 
         if ommatidia is None or graph.node_count == 0:
+            self._clear_confirmation()
             return self._empty_result()
 
         if float(np.linalg.norm(ommatidia.grid)) < graph.config.contrast_eps:
+            self._clear_confirmation()
             return self._empty_result()
 
         best_scan_score = -1.0
@@ -171,6 +211,7 @@ class VisualFamiliarityController:
                 best_node_sim = peak_sim
 
         if best_node_at_best_offset is None:
+            self._clear_confirmation()
             return self._empty_result()
 
         runner_up = max(
@@ -197,7 +238,13 @@ class VisualFamiliarityController:
 
         should_reset = False
         reset_cpu4: Optional[tuple[float, float]] = None
-        if best_node_sim >= self.config.reset_threshold and unambiguous and not on_cooldown:
+        eligible = best_node_sim >= self.config.reset_threshold and unambiguous and not on_cooldown
+        guard_reason = None
+        if eligible:
+            guard_reason = self._guard_reason(best_node_at_best_offset, current_cpu4, ommatidia.t_ms)
+        else:
+            self._clear_confirmation()
+        if eligible and guard_reason is None:
             alpha = self.config.blend_alpha
             target_x, target_y = best_node_at_best_offset.cpu4_vector
             new_x = alpha * target_x + (1.0 - alpha) * float(current_cpu4[0])
@@ -213,6 +260,7 @@ class VisualFamiliarityController:
             reset_cpu4_vector=reset_cpu4,
             estimated_heading_offset_rad=best_offset,
             route_turn_bias=route_turn_bias,
+            reset_guard_reason=guard_reason,
         )
 
 

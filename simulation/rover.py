@@ -22,6 +22,10 @@ from perception.snapshots import SnapshotGraph
 from safety.governor import MotionCommand, apply_safety
 
 
+VISUAL_RESET_POSITION_LIMIT_M = 0.25
+VISUAL_RESET_CONFIRMATION_FRAMES = 2
+
+
 class Rover:
     def __init__(
         self,
@@ -36,6 +40,7 @@ class Rover:
         *,
         looming_reflex_enabled: bool = False,
         visual_reset_enabled: bool = False,
+        visual_reset_guard_enabled: bool = False,
         optomotor_enabled: bool = False,
     ):
         # True pose (simulator internal state — hidden from brain when use_ground_truth=False)
@@ -130,7 +135,11 @@ class Rover:
         self.snapshot_graph = SnapshotGraph()
         self.visual_reset_enabled = visual_reset_enabled
         self.visual_familiarity = VisualFamiliarityController(
-            FamiliarityConfig(reset_threshold=0.94, route_threshold=0.70, reset_match_margin=0.03)
+            FamiliarityConfig(
+                reset_threshold=0.94, route_threshold=0.70, reset_match_margin=0.03,
+                reset_position_limit_m=VISUAL_RESET_POSITION_LIMIT_M if visual_reset_guard_enabled else None,
+                reset_confirmation_frames=VISUAL_RESET_CONFIRMATION_FRAMES if visual_reset_guard_enabled else 1,
+            )
         )
         self.kc_layer = KenyonCellLayer(cache_repeated_inputs=True)
         self.mbon = MBONReadout()
@@ -359,6 +368,7 @@ class Rover:
 
         visual_reset_applied = False
         visual_reset_event = None
+        visual_reset_guard_reason = None
         familiarity_turn = 0.0
         if self.visual_reset_enabled and not self.use_ground_truth:
             # Compare against memory before this observation can create a node.
@@ -366,6 +376,7 @@ class Rover:
                 omm_frame, self.snapshot_graph, belief_heading, self.cx_output.displacement_xy
             )
             familiarity_turn = familiarity.route_turn_bias
+            visual_reset_guard_reason = familiarity.reset_guard_reason
             visual_reset_applied = apply_cx_visual_reset(self.cx, familiarity, apply_heading=False)
             if visual_reset_applied:
                 distance_before_reset = self._estimated_distance_home()
@@ -425,6 +436,8 @@ class Rover:
         }
         if visual_reset_event is not None:
             self.brain_telemetry["visual_reset_event"] = visual_reset_event
+        if visual_reset_guard_reason is not None:
+            self.brain_telemetry["visual_reset_guard_reason"] = visual_reset_guard_reason
         if self.mode == "RETURN_HOME" and distance_home <= self.home_radius:
             return self._stop_at_home()
 
