@@ -24,6 +24,7 @@ from safety.governor import MotionCommand, apply_safety
 
 VISUAL_RESET_POSITION_LIMIT_M = 0.25
 VISUAL_RESET_CONFIRMATION_FRAMES = 2
+VISUAL_RESET_ROUTE_CONFIRMATION_MS = 2000
 
 
 class Rover:
@@ -41,6 +42,7 @@ class Rover:
         looming_reflex_enabled: bool = False,
         visual_reset_enabled: bool = False,
         visual_reset_guard_enabled: bool = False,
+        visual_reset_route_check_enabled: bool = False,
         optomotor_enabled: bool = False,
     ):
         # True pose (simulator internal state — hidden from brain when use_ground_truth=False)
@@ -134,11 +136,15 @@ class Rover:
         self._looming_advisory: ReflexAdvisory | None = None
         self.snapshot_graph = SnapshotGraph()
         self.visual_reset_enabled = visual_reset_enabled
+        guarded = visual_reset_guard_enabled or visual_reset_route_check_enabled
         self.visual_familiarity = VisualFamiliarityController(
             FamiliarityConfig(
                 reset_threshold=0.94, route_threshold=0.70, reset_match_margin=0.03,
-                reset_position_limit_m=VISUAL_RESET_POSITION_LIMIT_M if visual_reset_guard_enabled else None,
-                reset_confirmation_frames=VISUAL_RESET_CONFIRMATION_FRAMES if visual_reset_guard_enabled else 1,
+                reset_position_limit_m=VISUAL_RESET_POSITION_LIMIT_M if guarded else None,
+                reset_confirmation_frames=VISUAL_RESET_CONFIRMATION_FRAMES if guarded else 1,
+                return_route_confirmation_ms=(
+                    VISUAL_RESET_ROUTE_CONFIRMATION_MS if visual_reset_route_check_enabled else None
+                ),
             )
         )
         self.kc_layer = KenyonCellLayer(cache_repeated_inputs=True)
@@ -161,6 +167,8 @@ class Rover:
         return self.home_vector.distance_from_home()
 
     def return_home(self):
+        if self.mode != "RETURN_HOME":
+            self.visual_familiarity.capture_outbound_route(self.snapshot_graph)
         self.mode = "RETURN_HOME"
         self.restore_exploration_heading = False
         self.best_home_distance = self._estimated_distance_home()

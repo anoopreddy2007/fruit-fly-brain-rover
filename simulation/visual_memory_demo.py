@@ -19,12 +19,14 @@ HOME_SUCCESS_M = 0.25
 
 class VisualMemoryTrial:
     def __init__(
-        self, *, enable_reset_on_return: bool, seed: int = SEED, guard_reset: bool = False
+        self, *, enable_reset_on_return: bool, seed: int = SEED, guard_reset: bool = False,
+        check_return_route: bool = False,
     ):
         self.rover = Rover(
             seed=seed, gyro_bias=GYRO_BIAS,
             gyro_noise_std=GYRO_NOISE_STD, speed_noise_std=SPEED_NOISE_STD,
             visual_reset_guard_enabled=guard_reset,
+            visual_reset_route_check_enabled=check_return_route,
         )
         self.enable_reset_on_return = enable_reset_on_return
         self.tick = 0

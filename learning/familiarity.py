@@ -41,6 +41,7 @@ class FamiliarityConfig:
     reset_match_margin: float = 0.0   # minimum separation from a different snapshot
     reset_position_limit_m: float | None = None
     reset_confirmation_frames: int = 1
+    return_route_confirmation_ms: int | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.reset_threshold <= 1.0:
@@ -61,6 +62,8 @@ class FamiliarityConfig:
             raise ValueError("reset_position_limit_m must be finite and positive")
         if self.reset_confirmation_frames < 1:
             raise ValueError("reset_confirmation_frames must be at least one")
+        if self.return_route_confirmation_ms is not None and self.return_route_confirmation_ms < 1:
+            raise ValueError("return_route_confirmation_ms must be positive")
 
 
 @dataclass(frozen=True)
@@ -83,11 +86,47 @@ class VisualFamiliarityController:
         self.config = config or FamiliarityConfig()
         self._cooldown = 0
         self._clear_confirmation()
+        self._return_edges: frozenset[tuple[int, int]] = frozenset()
+        self._return_nodes: frozenset[int] = frozenset()
+        self._route_anchor: tuple[int, int] | None = None
 
     def reset(self) -> None:
         """Reset internal anti-oscillation cooldown."""
         self._cooldown = 0
         self._clear_confirmation()
+        self._return_edges = frozenset()
+        self._return_nodes = frozenset()
+        self._route_anchor = None
+
+    def capture_outbound_route(self, graph: SnapshotGraph) -> None:
+        """Freeze the outbound edges before return observations update the graph."""
+        if self.config.return_route_confirmation_ms is None:
+            return
+        self._return_edges = frozenset(graph.edges)
+        self._return_nodes = frozenset(node_id for edge in self._return_edges for node_id in edge)
+        self._route_anchor = None
+        self._clear_confirmation()
+
+    def _route_allows_reset(self, node_id: int, timestamp: int) -> bool:
+        window = self.config.return_route_confirmation_ms
+        if window is None:
+            return True
+        if node_id not in self._return_nodes:
+            return False
+        if self._route_anchor is not None:
+            previous_node, previous_timestamp = self._route_anchor
+            age = timestamp - previous_timestamp
+            if age <= 0:
+                return False
+            if age <= window:
+                if node_id == previous_node:
+                    return False
+                # Returning from B to A reverses the outbound edge A -> B.
+                if (node_id, previous_node) in self._return_edges:
+                    self._route_anchor = None
+                    return True
+        self._route_anchor = (node_id, timestamp)
+        return False
 
     def _clear_confirmation(self) -> None:
         self._pending_node = None
@@ -242,6 +281,10 @@ class VisualFamiliarityController:
         guard_reason = None
         if eligible:
             guard_reason = self._guard_reason(best_node_at_best_offset, current_cpu4, ommatidia.t_ms)
+            if guard_reason is None and not self._route_allows_reset(
+                best_node_at_best_offset.node_id, ommatidia.t_ms
+            ):
+                guard_reason = "awaiting_route_confirmation"
         else:
             self._clear_confirmation()
         if eligible and guard_reason is None:
