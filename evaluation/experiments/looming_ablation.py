@@ -9,23 +9,8 @@ from pathlib import Path
 import random
 from statistics import median, quantiles
 
-from safety.governor import MotionCommand, apply_safety
-from simulation.rover import Rover
+from simulation.obstacle_approach import ObservedRover, build_approach, approach_tick
 from simulation.world import World
-
-
-class ObservedRover(Rover):
-    """Count changes to commands sent through the existing governor."""
-
-    range_interventions = 0
-    looming_interventions = 0
-
-    def _execute(self, command, dt, obstacle, front_dist=None):
-        range_only = apply_safety(command, front_dist, threshold=0.35)
-        result = super()._execute(command, dt, obstacle, front_dist)
-        self.range_interventions += range_only != command
-        self.looming_interventions += result[1] != range_only
-        return result
 
 
 @dataclass(frozen=True)
@@ -78,28 +63,19 @@ def run_controlled_approach(scenario, seed, enabled, *, ticks=40):
 
 def _controlled_approach(scenario, seed, enabled, *, ticks=40):
     """Return the original approach metrics and the live simulation at handoff."""
-    rng = random.Random(seed)
-    distance = rng.uniform(1.7, 1.9)
-    radius = rng.uniform(0.43, 0.47)
-    obstacles = {"head_on": [(distance, 0.0, radius)], "empty": []}[scenario]
-    world = World(obstacles)
-    rover = ObservedRover(
-        heading=rng.uniform(-0.02, 0.02), seed=seed,
-        gyro_noise_std=0.004, looming_reflex_enabled=enabled,
-    )
-    requested = MotionCommand(0.7, 0.0)
+    rover, world = build_approach(scenario, seed, enabled)
+    obstacles = world.obstacles
+    if obstacles:
+        distance, _, radius = obstacles[0]
     min_clearance = None
     for _ in range(ticks):
-        rover._observe_looming(world)
-        rays = world.ray_sensors(rover.x, rover.y, rover.heading, max_range=rover.ray_range)
-        front_dist, _, _, _ = rover._analyze_rays(rays)
-        _, applied = rover._execute(requested, 0.1, None, front_dist)
+        applied = approach_tick(rover, world)
         if obstacles:
             clearance = math.hypot(rover.x - distance, rover.y) - radius - 0.12
             min_clearance = clearance if min_clearance is None else min(min_clearance, clearance)
             if clearance <= 0:
                 break
-        if applied != requested:
+        if applied != rover.requested:
             break
     encounter = Encounter(
         scenario, seed, enabled, min_clearance is not None and min_clearance <= 0, min_clearance,

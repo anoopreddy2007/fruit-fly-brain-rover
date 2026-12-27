@@ -1,0 +1,181 @@
+layout,seed,mode,home_error_m,success_within_025m,outcome,reset_count,helped,hurt,neutral,rejected_frames,deferred_frames
+corridor,200,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,200,current,0.7281946956565765,False,Estimated home reached,4,0,2,2,0,0
+corridor,200,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,201,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,201,current,0.2815727050911183,False,Estimated home reached,3,0,1,2,0,0
+corridor,201,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,202,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,202,current,0.27814852316793215,False,Estimated home reached,3,0,1,2,0,0
+corridor,202,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,203,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,203,current,0.2815727050911183,False,Estimated home reached,3,1,1,1,0,0
+corridor,203,guarded,0.0770373924500384,True,Estimated home reached,2,1,0,1,6,2
+corridor,204,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,204,current,0.27814852316793215,False,Estimated home reached,3,0,1,2,0,0
+corridor,204,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,205,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,205,current,0.27814852316793215,False,Estimated home reached,3,0,1,2,0,0
+corridor,205,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,206,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,206,current,0.2798166966736601,False,Estimated home reached,3,0,1,2,0,0
+corridor,206,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,207,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,207,current,0.28341491577793515,False,Estimated home reached,3,0,1,2,0,0
+corridor,207,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,208,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,208,current,0.2798166966736601,False,Estimated home reached,3,0,1,2,0,0
+corridor,208,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,209,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,209,current,0.2798166966736601,False,Estimated home reached,3,0,1,2,0,0
+corridor,209,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,210,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,210,current,0.28341491577793515,False,Estimated home reached,3,0,1,2,0,0
+corridor,210,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,211,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,211,current,0.6952020072450689,False,Estimated home reached,4,0,2,2,0,0
+corridor,211,guarded,0.08826781000680628,True,Estimated home reached,2,0,0,2,5,2
+corridor,212,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,212,current,0.7281946956565765,False,Estimated home reached,4,0,2,2,0,0
+corridor,212,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,213,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,213,current,0.2815727050911183,False,Estimated home reached,3,0,1,2,0,0
+corridor,213,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,214,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,214,current,0.27814852316793215,False,Estimated home reached,3,0,1,2,0,0
+corridor,214,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,215,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,215,current,0.2798166966736601,False,Estimated home reached,3,0,1,2,0,0
+corridor,215,guarded,0.07189605130314182,True,Estimated home reached,2,0,0,2,6,2
+corridor,216,off,0.06677084894308413,True,Estimated home reached,0,0,0,0,0,0
+corridor,216,current,0.27508198868905803,False,Estimated home reached,3,0,1,2,0,0
+corridor,216,guarded,0.06677084894308413,True,Estimated home reached,2,0,0,2,6,2
+corridor,217,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,217,current,0.2815727050911183,False,Estimated home reached,3,0,1,2,0,0
+corridor,217,guarded,0.0770373924500384,True,Estimated home reached,2,0,0,2,6,2
+corridor,218,off,0.07189605130314182,True,Estimated home reached,0,0,0,0,0,0
+corridor,218,current,0.2798166966736601,False,Estimated home reached,3,0,1,2,0,0
+corridor,218,guarded,0.0770373924500384,True,Estimated home reached,2,1,0,1,6,2
+corridor,219,off,0.0770373924500384,True,Estimated home reached,0,0,0,0,0,0
+corridor,219,current,0.28341491577793515,False,Estimated home reached,3,0,1,2,0,0
+corridor,219,guarded,0.0770373924500384,True,Estimated home reached,2,1,0,1,6,2
+dense,220,off,0.23055545894086563,True,Estimated home reached,0,0,0,0,0,0
+dense,220,current,0.7102105710360064,False,Estimated home reached,5,2,2,1,0,0
+dense,220,guarded,0.2557536414121609,False,Estimated home reached,2,0,2,0,36,2
+dense,221,off,0.23931468994342373,True,Estimated home reached,0,0,0,0,0,0
+dense,221,current,0.7065386977760274,False,Estimated home reached,5,2,2,1,0,0
+dense,221,guarded,0.2838195267570302,False,Estimated home reached,2,0,1,1,36,2
+dense,222,off,0.231523539172416,True,Estimated home reached,0,0,0,0,0,0
+dense,222,current,0.7421667782597653,False,Estimated home reached,5,2,2,1,0,0
+dense,222,guarded,0.2715323607668232,False,Estimated home reached,2,0,2,0,35,2
+dense,223,off,0.23152353917241605,True,Estimated home reached,0,0,0,0,0,0
+dense,223,current,0.7163520787445864,False,Estimated home reached,5,2,2,1,0,0
+dense,223,guarded,0.2735910393251307,False,Estimated home reached,2,0,1,1,36,2
+dense,224,off,0.2410303236424167,True,Estimated home reached,0,0,0,0,0,0
+dense,224,current,0.7127632975638772,False,Estimated home reached,5,3,2,0,0,0
+dense,224,guarded,0.2568096630008644,False,Estimated home reached,2,0,1,1,35,2
+dense,225,off,0.2423953483560866,True,Estimated home reached,0,0,0,0,0,0
+dense,225,current,0.8547442136486116,False,Estimated home reached,3,1,1,1,0,0
+dense,225,guarded,0.2669090230490188,False,Estimated home reached,2,0,1,1,36,2
+dense,226,off,0.2327104904458175,True,Estimated home reached,0,0,0,0,0,0
+dense,226,current,0.7371132595305695,False,Estimated home reached,5,2,2,1,0,0
+dense,226,guarded,0.2568096630008644,False,Estimated home reached,2,0,1,1,35,2
+dense,227,off,0.2252554307124853,True,Estimated home reached,0,0,0,0,0,0
+dense,227,current,0.7431088282052324,False,Estimated home reached,5,2,2,1,0,0
+dense,227,guarded,0.2692217921983264,False,Estimated home reached,2,0,1,1,35,2
+dense,228,off,0.24455975090630416,True,Estimated home reached,0,0,0,0,0,0
+dense,228,current,0.8227252683209896,False,Estimated home reached,3,1,1,1,0,0
+dense,228,guarded,0.2879290788741772,False,Estimated home reached,2,0,1,1,36,2
+dense,229,off,0.23931468994342373,True,Estimated home reached,0,0,0,0,0,0
+dense,229,current,0.7055909853126602,False,Estimated home reached,5,2,2,1,0,0
+dense,229,guarded,0.2838195267570302,False,Estimated home reached,2,0,2,0,36,2
+dense,230,off,0.2423953483560866,True,Estimated home reached,0,0,0,0,0,0
+dense,230,current,0.652820277556338,False,Estimated home reached,5,3,2,0,0,0
+dense,230,guarded,0.2669090230490188,False,Estimated home reached,2,0,1,1,36,2
+dense,231,off,0.24434981762344987,True,Estimated home reached,0,0,0,0,0,0
+dense,231,current,0.7033178705639631,False,Estimated home reached,5,2,2,1,0,0
+dense,231,guarded,0.2879290788741772,False,Estimated home reached,2,0,1,1,36,2
+dense,232,off,0.22607396133898813,True,Estimated home reached,0,0,0,0,0,0
+dense,232,current,0.7773384057026529,False,Estimated home reached,5,3,2,0,0,0
+dense,232,guarded,0.26530385363259146,False,Estimated home reached,2,0,1,1,36,2
+dense,233,off,0.2410303236424167,True,Estimated home reached,0,0,0,0,0,0
+dense,233,current,0.7102105710360064,False,Estimated home reached,5,2,2,1,0,0
+dense,233,guarded,0.2797479486858668,False,Estimated home reached,2,0,1,1,36,2
+dense,234,off,0.24954417479137123,True,Estimated home reached,0,0,0,0,0,0
+dense,234,current,0.7042647003903284,False,Estimated home reached,5,3,2,0,0,0
+dense,234,guarded,0.2838195267570302,False,Estimated home reached,2,0,2,0,36,2
+dense,235,off,0.2269892729076423,True,Estimated home reached,0,0,0,0,0,0
+dense,235,current,0.7451177923047781,False,Estimated home reached,5,2,2,1,0,0
+dense,235,guarded,0.24544189835642657,True,Estimated home reached,2,0,1,1,35,2
+dense,236,off,0.23715156811611324,True,Estimated home reached,0,0,0,0,0,0
+dense,236,current,0.6825818658135796,False,Estimated home reached,5,3,2,0,0,0
+dense,236,guarded,0.2624216771120474,False,Estimated home reached,2,0,1,1,36,2
+dense,237,off,0.23152353917241605,True,Estimated home reached,0,0,0,0,0,0
+dense,237,current,0.7102105710360064,False,Estimated home reached,5,2,2,1,0,0
+dense,237,guarded,0.2715323607668232,False,Estimated home reached,2,0,2,0,35,2
+dense,238,off,0.24954417479137123,True,Estimated home reached,0,0,0,0,0,0
+dense,238,current,0.8227252683209896,False,Estimated home reached,3,1,1,1,0,0
+dense,238,guarded,0.2879290788741772,False,Estimated home reached,2,0,1,1,36,2
+dense,239,off,0.2240140636726589,True,Estimated home reached,0,0,0,0,0,0
+dense,239,current,0.7438010025481477,False,Estimated home reached,5,2,2,1,0,0
+dense,239,guarded,0.26530385363259146,False,Estimated home reached,2,0,1,1,35,2
+tunnels,220,off,0.32301227692725465,False,Estimated home reached,0,0,0,0,0,0
+tunnels,220,current,5.889224594598611,False,Timed out,16,4,11,1,0,0
+tunnels,220,guarded,0.32301227692725465,False,Estimated home reached,1,1,0,0,62,2
+tunnels,221,off,0.3501911043399483,False,Estimated home reached,0,0,0,0,0,0
+tunnels,221,current,5.898093970156681,False,Timed out,16,4,11,1,0,0
+tunnels,221,guarded,0.3501911043399483,False,Estimated home reached,1,0,0,1,64,2
+tunnels,222,off,0.333673678433365,False,Estimated home reached,0,0,0,0,0,0
+tunnels,222,current,5.891706011107107,False,Timed out,16,4,11,1,0,0
+tunnels,222,guarded,0.333673678433365,False,Estimated home reached,1,1,0,0,62,1
+tunnels,223,off,0.333673678433365,False,Estimated home reached,0,0,0,0,0,0
+tunnels,223,current,5.972278444271241,False,Timed out,16,4,11,1,0,0
+tunnels,223,guarded,0.333673678433365,False,Estimated home reached,1,0,0,1,62,2
+tunnels,224,off,0.3389131001981475,False,Estimated home reached,0,0,0,0,0,0
+tunnels,224,current,5.897067949248998,False,Timed out,16,5,11,0,0,0
+tunnels,224,guarded,0.3389131001981475,False,Estimated home reached,1,0,0,1,63,2
+tunnels,225,off,0.3376271469586746,False,Estimated home reached,0,0,0,0,0,0
+tunnels,225,current,5.8940004185847,False,Timed out,16,5,11,0,0,0
+tunnels,225,guarded,0.3376271469586746,False,Estimated home reached,1,1,0,0,63,2
+tunnels,226,off,0.3426444285361068,False,Estimated home reached,0,0,0,0,0,0
+tunnels,226,current,5.897667481286834,False,Timed out,16,4,11,1,0,0
+tunnels,226,guarded,0.3426444285361068,False,Estimated home reached,1,0,0,1,63,2
+tunnels,227,off,0.32319538551820176,False,Estimated home reached,0,0,0,0,0,0
+tunnels,227,current,5.817294208385743,False,Timed out,16,4,11,1,0,0
+tunnels,227,guarded,0.32319538551820176,False,Estimated home reached,1,0,0,1,62,2
+tunnels,228,off,0.34788022334763513,False,Estimated home reached,0,0,0,0,0,0
+tunnels,228,current,5.896209119725576,False,Timed out,16,4,11,1,0,0
+tunnels,228,guarded,0.3528199753992849,False,Estimated home reached,1,1,0,0,64,1
+tunnels,229,off,0.34415269432433604,False,Estimated home reached,0,0,0,0,0,0
+tunnels,229,current,6.052124584257617,False,Timed out,16,4,11,1,0,0
+tunnels,229,guarded,0.34415269432433604,False,Estimated home reached,1,0,0,1,63,2
+tunnels,230,off,0.34415269432433604,False,Estimated home reached,0,0,0,0,0,0
+tunnels,230,current,5.894207954387963,False,Timed out,16,4,11,1,0,0
+tunnels,230,guarded,0.34415269432433604,False,Estimated home reached,1,0,0,1,62,1
+tunnels,231,off,0.3580600802988208,False,Estimated home reached,0,0,0,0,0,0
+tunnels,231,current,1.7602579517045807,False,Estimated home reached,9,4,4,1,0,0
+tunnels,231,guarded,0.3580600802988208,False,Estimated home reached,1,1,0,0,63,1
+tunnels,232,off,0.3207757123702463,False,Estimated home reached,0,0,0,0,0,0
+tunnels,232,current,5.943959813633904,False,Timed out,16,4,11,1,0,0
+tunnels,232,guarded,0.3207757123702463,False,Estimated home reached,1,0,0,1,64,2
+tunnels,233,off,0.34415269432433604,False,Estimated home reached,0,0,0,0,0,0
+tunnels,233,current,5.895747274374856,False,Timed out,16,4,11,1,0,0
+tunnels,233,guarded,0.3426444285361069,False,Estimated home reached,1,0,0,1,62,2
+tunnels,234,off,0.3449505084939152,False,Estimated home reached,0,0,0,0,0,0
+tunnels,234,current,5.896397567399105,False,Timed out,16,4,11,1,0,0
+tunnels,234,guarded,0.3449505084939151,False,Estimated home reached,1,1,0,0,64,1
+tunnels,235,off,0.32319538551820176,False,Estimated home reached,0,0,0,0,0,0
+tunnels,235,current,5.888579341271918,False,Timed out,16,4,11,1,0,0
+tunnels,235,guarded,0.32319538551820176,False,Estimated home reached,1,0,0,1,62,2
+tunnels,236,off,0.3389131001981475,False,Estimated home reached,0,0,0,0,0,0
+tunnels,236,current,5.880031799442242,False,Timed out,16,4,11,1,0,0
+tunnels,236,guarded,0.3389131001981475,False,Estimated home reached,1,0,0,1,63,2
+tunnels,237,off,0.32301227692725465,False,Estimated home reached,0,0,0,0,0,0
+tunnels,237,current,5.813769560281402,False,Timed out,16,4,11,1,0,0
+tunnels,237,guarded,0.32319538551820176,False,Estimated home reached,1,1,0,0,62,2
+tunnels,238,off,0.3556338286261248,False,Estimated home reached,0,0,0,0,0,0
+tunnels,238,current,5.973134624540814,False,Timed out,16,4,11,1,0,0
+tunnels,238,guarded,0.3556338286261248,False,Estimated home reached,1,0,0,1,65,1
+tunnels,239,off,0.3364838143731871,False,Estimated home reached,0,0,0,0,0,0
+tunnels,239,current,5.897523833201486,False,Timed out,16,4,11,1,0,0
+tunnels,239,guarded,0.3364838143731871,False,Estimated home reached,1,0,0,1,63,2

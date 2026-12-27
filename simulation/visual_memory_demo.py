@@ -1,5 +1,6 @@
 """A matched pair of live rover runs for the E2 dashboard demonstration."""
 
+from collections import Counter
 import math
 
 from simulation.rover import Rover
@@ -17,16 +18,22 @@ HOME_SUCCESS_M = 0.25
 
 
 class VisualMemoryTrial:
-    def __init__(self, *, enable_reset_on_return: bool, seed: int = SEED):
+    def __init__(
+        self, *, enable_reset_on_return: bool, seed: int = SEED, guard_reset: bool = False,
+        check_return_route: bool = False,
+    ):
         self.rover = Rover(
             seed=seed, gyro_bias=GYRO_BIAS,
             gyro_noise_std=GYRO_NOISE_STD, speed_noise_std=SPEED_NOISE_STD,
+            visual_reset_guard_enabled=guard_reset,
+            visual_reset_route_check_enabled=check_return_route,
         )
         self.enable_reset_on_return = enable_reset_on_return
         self.tick = 0
         self.outbound_trail = [(self.rover.x, self.rover.y)]
         self.return_trail = []
         self.reset_events = []
+        self.reset_guard_counts: Counter[str] = Counter()
         self.outcome = None
         self.home_error_m = None
         self.last_obstacle = None
@@ -53,6 +60,9 @@ class VisualMemoryTrial:
         event = rover.brain_telemetry.get("visual_reset_event")
         if event is not None and rover.brain_telemetry["visual_reset_applied"]:
             self.reset_events.append({"tick": self.tick, "position": observation_position, **event})
+        guard_reason = rover.brain_telemetry.get("visual_reset_guard_reason")
+        if guard_reason is not None:
+            self.reset_guard_counts[guard_reason] += 1
         if rover._estimated_distance_home() <= rover.home_radius:
             self.outcome = "Estimated home reached"
         elif self.tick >= OUTBOUND_TICKS + MAX_RETURN_TICKS:
